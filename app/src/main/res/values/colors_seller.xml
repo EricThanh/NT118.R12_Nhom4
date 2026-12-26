@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="seller_background">#FFFFFF</color>
-    <color name="seller_primary">#1152FD</color>
+    <color name="seller_primary">#7C3AED</color>
     <color name="seller_surface">#FFFFFF</color>
     <color name="seller_text_primary">#3E4958</color>
     <color name="seller_text_secondary">#D5DDE0</color>
     <color name="seller_text_muted">#97ADB6</color>
     <color name="seller_divider">#D5DDE0</color>
-    <color name="badge_active_bg">#E8EEFF</color>
+    <color name="badge_active_bg">#F3E8FF</color>
     <color name="badge_out_bg">#FDE7EA</color>
     <color name="badge_hidden_bg">#EEF0F3</color>
 

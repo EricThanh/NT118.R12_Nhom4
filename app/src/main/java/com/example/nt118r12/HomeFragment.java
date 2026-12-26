@@ -9,7 +9,9 @@ import android.widget.EditText;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import com.example.nt118r12.models.Product;
 import com.example.nt118r12.network.Api;
@@ -17,12 +19,17 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class HomeFragment extends CatalogFragment {
+    private boolean lightStatusBars;
+
     public HomeFragment() { super(R.layout.fragment_home); }
 
     @Override
     public void onViewCreated(@NonNull View view, Bundle state) {
         setup(view, R.id.rv_new_products, R.id.tv_new_products, R.layout.item_product_horizontal,
                 new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(requireActivity().getWindow(), view);
+        lightStatusBars = bars.isAppearanceLightStatusBars();
+        if (android.os.Build.VERSION.SDK_INT >= 35) bars.setAppearanceLightStatusBars(true);
         View header = view.findViewById(R.id.header_container);
         int padding = Math.round(16 * getResources().getDisplayMetrics().density);
         ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
@@ -57,6 +64,13 @@ public class HomeFragment extends CatalogFragment {
         banner.setVisibility(View.INVISIBLE);
         view.findViewById(R.id.ll_dots).setVisibility(View.INVISIBLE);
         view.post(() -> { if (getView() == view) banner(view); });
+    }
+
+    @Override
+    public void onDestroyView() {
+        WindowCompat.getInsetsController(requireActivity().getWindow(), requireView())
+                .setAppearanceLightStatusBars(lightStatusBars);
+        super.onDestroyView();
     }
 
     private void banner(View view) {

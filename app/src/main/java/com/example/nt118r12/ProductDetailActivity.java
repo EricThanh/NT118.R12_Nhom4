@@ -98,7 +98,10 @@ public class ProductDetailActivity extends AppCompatActivity {
             guide.show();
         });
         Catalog.heart(favorite,p);
-        favorite.setOnClickListener(v -> Catalog.favorite(this,favorite,p,() -> Catalog.heart(favorite,p)));
+        favorite.setOnClickListener(v -> {
+            Catalog.pop(favorite,p);
+            Catalog.favorite(this,favorite,p,() -> Catalog.heart(favorite,p));
+        });
         ViewPager2 slider = findViewById(R.id.vp_product_slider);
         slider.setAdapter(new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             @NonNull
@@ -157,7 +160,7 @@ public class ProductDetailActivity extends AppCompatActivity {
                 String value = sizes[position];
                 chip.setText(value);
                 boolean active = value.equals(selectedSize);
-                chip.setBackgroundResource(active ? R.drawable.seller_bg_ink_r8 : R.drawable.seller_bg_btn_outlined);
+                chip.setBackgroundResource(active ? R.drawable.bg_ui_primary : R.drawable.bg_ui_outline);
                 chip.setTextColor(ContextCompat.getColor(chip.getContext(),active ? R.color.white : R.color.seller_ink));
                 chip.setOnClickListener(v -> {
                     selectedSize = value;
@@ -196,10 +199,23 @@ public class ProductDetailActivity extends AppCompatActivity {
         AccountDialog dialog = new AccountDialog(this,this,"Đánh giá (" + product.reviewCount + ")");
         if (product.reviews.isEmpty()) dialog.note("Chưa có đánh giá.");
         for (Product.Review review : product.reviews) {
-            dialog.note(review.fullName + " · " + review.reviewRating + "/5 · Cỡ " + review.size
-                    + "\n" + time(review.reviewedAt) + (review.reviewText == null ? "" : "\n" + review.reviewText));
+            View card = LayoutInflater.from(this).inflate(R.layout.item_review,dialog.parent(),false);
+            String name = review.fullName.trim();
+            String last = name.substring(name.lastIndexOf(' ') + 1);
+            ((TextView)card.findViewById(R.id.tv_review_avatar)).setText(last.isEmpty() ? "?" : last.substring(0,1).toUpperCase(new Locale("vi","VN")));
+            ((TextView)card.findViewById(R.id.tv_review_user)).setText(name);
+            TextView stars = card.findViewById(R.id.tv_review_stars);
+            int rating = Math.max(0,Math.min(5,review.reviewRating));
+            stars.setText("★★★★★".substring(0,rating) + "☆☆☆☆☆".substring(rating));
+            stars.setContentDescription(rating + " trên 5 sao");
+            ((TextView)card.findViewById(R.id.tv_review_variant)).setText("Phân loại: Cỡ " + review.size);
+            TextView content = card.findViewById(R.id.tv_review_content);
+            content.setText(review.reviewText);
+            content.setVisibility(review.reviewText == null || review.reviewText.isEmpty() ? View.GONE : View.VISIBLE);
+            ((TextView)card.findViewById(R.id.tv_review_time)).setText(time(review.reviewedAt));
+            dialog.content(card);
         }
-        dialog.show();
+        dialog.show("Đóng");
     }
 
     private String time(String utc) {

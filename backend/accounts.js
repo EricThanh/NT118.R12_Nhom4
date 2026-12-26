@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs')
 const { fields, check, text, email, phone, image } = require('./validation')
 const { sessions } = require('./token')
+const { randomInt } = require('node:crypto')
 
 module.exports = function accounts(app, db) {
   const { login, authorize, logout } = sessions(db)
@@ -32,9 +33,51 @@ module.exports = function accounts(app, db) {
     })
   }
 
+  const resets = new Map()
+  app.post('/auth/forgot', (req, res) => {
+    fields(req.body, ['email'])
+    const mail = email(req.body.email)
+    const user = db.prepare('SELECT id FROM Users WHERE email=?').get(mail)
+    if (user) {
+      const code = String(randomInt(100000, 1000000))
+      resets.set(user.id, { code, expires: Date.now() + 600000, tries: 0 })
+      console.log('Mã đặt lại mật khẩu của ' + mail + ': ' + code)
+    }
+    res.json({ message: 'Nếu email đã đăng ký, mã xác nhận hiện ở cửa sổ máy chủ.' })
+  })
+  app.post('/auth/reset', async (req, res) => {
+    fields(req.body, ['email','code','password'])
+    const mail = email(req.body.email)
+    const { code, password } = req.body
+    check(typeof password === 'string' && password.trim().length >= 6 && Buffer.byteLength(password) <= 72,
+      'Mật khẩu cần ít nhất 6 ký tự và tối đa 72 byte.')
+    const user = db.prepare('SELECT id FROM Users WHERE email=?').get(mail)
+    const entry = user && resets.get(user.id)
+    const usable = entry && entry.expires > Date.now() && entry.tries < 5
+    if (usable) entry.tries++
+    check(usable && entry.code === code, 'Mã xác nhận không đúng hoặc đã hết hạn.')
+    resets.delete(user.id)
+    const hash = await bcrypt.hash(password, 10)
+    db.prepare('UPDATE Users SET passwordHash=? WHERE id=?').run(hash, user.id)
+    res.json({ message: 'Đã đổi mật khẩu. Hãy đăng nhập lại.' })
+  })
+
   app.post('/auth/logout', authorize, logout)
   app.use(['/me','/addresses'], authorize)
   app.get('/me', (req, res) => res.json(profile.get(req.userId)))
+  app.post('/me/password', async (req, res) => {
+    fields(req.body, ['currentPassword','password'])
+    const { currentPassword, password } = req.body
+    check(typeof password === 'string' && password.trim().length >= 6 && Buffer.byteLength(password) <= 72,
+      'Mật khẩu cần ít nhất 6 ký tự và tối đa 72 byte.')
+    const user = db.prepare('SELECT passwordHash FROM Users WHERE id=?').get(req.userId)
+    check(typeof currentPassword === 'string' && await bcrypt.compare(currentPassword, user.passwordHash),
+      'Mật khẩu hiện tại không đúng.')
+    check(currentPassword !== password, 'Mật khẩu mới phải khác mật khẩu hiện tại.')
+    const hash = await bcrypt.hash(password, 10)
+    db.prepare('UPDATE Users SET passwordHash=? WHERE id=?').run(hash, req.userId)
+    res.json({ message: 'Đã đổi mật khẩu.' })
+  })
   app.patch('/me', (req, res) => {
     fields(req.body, ['fullName','email','phone','avatarUrl'])
     const user = { ...profile.get(req.userId), ...req.body }

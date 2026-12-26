@@ -65,7 +65,8 @@ public class AccountFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         super.onViewCreated(view, state);
         user = null;
-        inbox = new NotificationCenter(view.findViewById(R.id.menu_settings),getViewLifecycleOwner(),false);
+        inbox = new NotificationCenter(view.findViewById(R.id.menu_notifications),getViewLifecycleOwner(),false);
+        view.findViewById(R.id.menu_settings).setOnClickListener(v -> settings());
         TextView name = view.findViewById(R.id.tv_name);
         name.setText("Đang tải…");
         AppCompatButton logout = view.findViewById(R.id.btn_logout);
@@ -88,6 +89,48 @@ public class AccountFragment extends Fragment {
         view.post(() -> {
             if (getView() == view) load(view);
         });
+    }
+
+    private void settings() {
+        android.content.SharedPreferences prefs = requireContext().getSharedPreferences("settings", android.content.Context.MODE_PRIVATE);
+        boolean showCount = prefs.getBoolean("unread_count", true);
+        AccountDialog box = new AccountDialog(requireContext(), getViewLifecycleOwner(), "Cài đặt");
+        box.action("Đổi mật khẩu", false, () -> {
+            box.dismiss();
+            changePassword();
+        });
+        box.action("Hiện số thông báo chưa đọc: " + (showCount ? "Bật" : "Tắt"), false, () -> {
+            prefs.edit().putBoolean("unread_count", !showCount).apply();
+            box.dismiss();
+            if (inbox != null) inbox.refresh();
+            settings();
+        });
+        box.action("Giới thiệu ứng dụng", false, () -> {
+            box.dismiss();
+            about();
+        });
+        box.show("Đóng");
+    }
+
+    private void changePassword() {
+        AccountDialog form = new AccountDialog(requireContext(), getViewLifecycleOwner(), "Đổi mật khẩu");
+        form.field("currentPassword", "Mật khẩu hiện tại", null);
+        form.field("password", "Mật khẩu mới (ít nhất 6 ký tự)", null);
+        form.field("confirmPassword", "Nhập lại mật khẩu mới", null);
+        form.submit("Đổi mật khẩu", values -> {
+            if (!values.get("password").equals(values.remove("confirmPassword")))
+                throw new IllegalArgumentException("Mật khẩu nhập lại không khớp.");
+            return Network.get(requireContext()).api.changePassword(values);
+        }, result -> android.widget.Toast.makeText(requireContext(), result.message, android.widget.Toast.LENGTH_SHORT).show());
+        form.show();
+    }
+
+    private void about() {
+        AccountDialog box = new AccountDialog(requireContext(), getViewLifecycleOwner(), "Giới thiệu ứng dụng");
+        box.note(getString(R.string.app_name) + " · phiên bản " + BuildConfig.VERSION_NAME);
+        box.note("Ứng dụng mua sắm trực tuyến trên Android: tìm sản phẩm, đặt hàng, theo dõi đơn và đánh giá. Người dùng cũng có thể mở cửa hàng để bán.");
+        box.note("Đồ án môn Lập trình Android NT118.R12, nhóm 5.");
+        box.show("Đóng");
     }
 
     private void load(View view) {

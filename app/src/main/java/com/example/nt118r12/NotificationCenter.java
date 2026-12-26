@@ -37,9 +37,10 @@ public final class NotificationCenter {
     }
 
     private void update(int count) {
+        if (!seller && !context.getSharedPreferences("settings",Context.MODE_PRIVATE).getBoolean("unread_count",true)) count = 0;
         String label = "Thông báo"+(count==0 ? "" : " ("+count+" chưa đọc)");
         anchor.setContentDescription(label);
-        if (!seller) ((TextView)anchor).setText("Cài đặt · "+label);
+        if (!seller) ((TextView)anchor).setText(label);
     }
 
     public void refresh() {

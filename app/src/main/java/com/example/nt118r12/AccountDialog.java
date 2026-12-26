@@ -64,6 +64,7 @@ public final class AccountDialog {
         input.setSingleLine();
         input.setInputType(key.toLowerCase(java.util.Locale.ROOT).contains("phone") ? InputType.TYPE_CLASS_PHONE :
                 key.equals("email") ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS :
+                key.toLowerCase(java.util.Locale.ROOT).contains("password") ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD :
                 InputType.TYPE_CLASS_TEXT);
         input.setBackgroundResource(R.drawable.bg_input);
         input.setPadding(gap,gap,gap,gap);
@@ -74,6 +75,14 @@ public final class AccountDialog {
 
     public String value(String key) {
         return inputs.get(key).getText().toString().trim();
+    }
+
+    public void content(View view) {
+        add(view);
+    }
+
+    public ViewGroup parent() {
+        return panel;
     }
 
     public void note(String value) {

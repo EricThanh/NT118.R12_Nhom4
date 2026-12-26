@@ -1,5 +1,6 @@
 const { file, port } = require('./config')
 const db = require('./database')(file)
+require('./seed-reviews')(db)
 const app = require('./app')(db)
 const server = app.listen(port, '127.0.0.1', () => console.log('Máy chủ đang chạy tại http://127.0.0.1:' + port + '/health'))
 server.on('error', error => {

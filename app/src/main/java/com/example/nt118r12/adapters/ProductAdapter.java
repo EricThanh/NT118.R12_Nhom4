@@ -71,7 +71,10 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Holder> 
     protected void actions(View row, Product p, int heart, int plus) {
         ImageView icon = row.findViewById(heart);
         Catalog.heart(icon, p);
-        icon.setOnClickListener(v -> favorite.accept(p));
+        icon.setOnClickListener(v -> {
+            Catalog.pop(v, p);
+            favorite.accept(p);
+        });
         row.findViewById(plus).setOnClickListener(v -> com.example.nt118r12.CartOptions.quick(v,p));
     }
 

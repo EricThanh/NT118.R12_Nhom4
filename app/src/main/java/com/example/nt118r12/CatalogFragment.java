@@ -58,6 +58,7 @@ abstract class CatalogFragment extends Fragment {
         adapter = layout == R.layout.item_product_grid ? new ProductGridAdapter(items, this::toggle)
                 : new ProductAdapter(items, layout, this::toggle);
         list.setAdapter(adapter);
+        ((androidx.recyclerview.widget.SimpleItemAnimator) list.getItemAnimator()).setSupportsChangeAnimations(false);
         list.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {

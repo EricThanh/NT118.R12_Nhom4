@@ -8,14 +8,14 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="purple">#514EB7</color>
-    <color name="primary">#1152FD</color>
+    <color name="primary">#7C3AED</color>
     <color name="surface">#FFFFFF</color>
     <color name="text_primary">#3E4958</color>
     <color name="text_secondary">#D5DDE0</color>
     <color name="border">#D5DDE0</color>
     <color name="error">#EB001B</color>
     <color name="bg_gray_light">#F5F7FA</color>
-    <color name="primary_light">#E6EDFF</color>
+    <color name="primary_light">#F3E8FF</color>
     <color name="star">#FFC107</color>
 
     <color name="text_gray">#8A94A6</color>

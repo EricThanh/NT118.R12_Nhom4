@@ -22,7 +22,7 @@
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/seller_bg_thumb">
+                android:background="@drawable/bg_ui_stage">
 
                 <androidx.viewpager2.widget.ViewPager2
                     android:id="@+id/vp_product_slider"
@@ -31,7 +31,13 @@
                     app:layout_constraintDimensionRatio="1:1"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintTop_toTopOf="parent"
+                    android:layout_marginStart="24dp"
+                    android:layout_marginTop="72dp"
+                    android:layout_marginEnd="24dp"
+                    android:layout_marginBottom="20dp"
+                    android:background="@drawable/bg_ui_tile"
+                    app:layout_constraintBottom_toBottomOf="parent" />
 
                 <ImageView
                     android:id="@+id/btn_back"
@@ -39,7 +45,7 @@
                     android:layout_height="44dp"
                     android:layout_marginStart="16dp"
                     android:layout_marginTop="16dp"
-                    android:background="@drawable/seller_bg_badge"
+                    android:background="@drawable/bg_ui_outline"
                     android:contentDescription="Quay lại"
                     android:padding="11dp"
                     android:src="@drawable/ic_back"
@@ -53,7 +59,7 @@
                     android:layout_height="44dp"
                     android:layout_marginTop="16dp"
                     android:layout_marginEnd="16dp"
-                    android:background="@drawable/seller_bg_badge"
+                    android:background="@drawable/bg_ui_outline"
                     android:contentDescription="Yêu thích"
                     android:padding="11dp"
                     android:src="@drawable/ic_heart"
@@ -65,8 +71,8 @@
                     android:id="@+id/tv_slider_indicator"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="16dp"
-                    android:layout_marginBottom="16dp"
+                    android:layout_marginEnd="36dp"
+                    android:layout_marginBottom="12dp"
                     android:background="@drawable/seller_bg_delta"
                     android:fontFamily="@font/montserrat_semibold"
                     android:includeFontPadding="false"
@@ -105,7 +111,7 @@
                     android:includeFontPadding="false"
                     android:text="4.000.000đ"
                     android:textColor="@color/primary"
-                    android:textSize="24sp" />
+                    android:textSize="30sp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -327,7 +333,7 @@
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="56dp"
-            android:background="@drawable/seller_bg_search"
+            android:background="@drawable/bg_ui_outline"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="6dp">
@@ -369,7 +375,7 @@
             android:layout_height="56dp"
             android:layout_marginStart="14dp"
             android:layout_weight="1"
-            android:background="@drawable/seller_bg_ink_r10"
+            android:background="@drawable/bg_ui_primary"
             android:elevation="0dp"
             android:fontFamily="@font/montserrat_bold"
             android:includeFontPadding="false"

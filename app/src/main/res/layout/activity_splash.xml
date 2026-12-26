@@ -4,16 +4,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/primary">
+    android:background="@drawable/bg_gradient_screen">
 
-    <TextView
+    <ImageView
         android:id="@+id/tvLogo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="S"
-        android:textColor="@color/white"
-        android:textSize="96sp"
-        android:textStyle="bold"
+        android:layout_width="220dp"
+        android:layout_height="220dp"
+        android:src="@drawable/ic_logo_mark"
+        android:contentDescription="@string/app_name"
         app:layout_constraintBottom_toTopOf="@+id/btnRegister"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

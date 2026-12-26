@@ -3,6 +3,8 @@ package com.example.nt118r12;
 import android.content.Context;
 import android.content.Intent;
 import android.view.View;
+import android.view.animation.DecelerateInterpolator;
+import android.view.animation.OvershootInterpolator;
 import android.widget.ImageView;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Lifecycle;
@@ -31,10 +33,23 @@ public final class Catalog {
     }
 
     public static void heart(ImageView icon, Product product) {
+        boolean liked = product.isFavorite() != product.saving;
+        icon.setImageResource(liked ? R.drawable.ic_heart_filled : R.drawable.ic_heart);
         icon.setColorFilter(ContextCompat.getColor(icon.getContext(),
-                product.isFavorite() ? android.R.color.holo_red_dark : R.color.seller_ink));
+                liked ? android.R.color.holo_red_light : R.color.seller_ink));
         icon.setContentDescription(product.isFavorite() ? "Bỏ yêu thích" : "Thêm vào yêu thích");
         icon.setEnabled(!product.saving);
+    }
+
+    public static void pop(View icon, Product product) {
+        if (product.isFavorite() || product.saving) return;
+        icon.animate().cancel();
+        icon.setScaleX(0.7f);
+        icon.setScaleY(0.7f);
+        icon.animate().scaleX(1.35f).scaleY(1.35f).setDuration(160).withEndAction(() ->
+                icon.animate().scaleX(1f).scaleY(1f).setDuration(220)
+                        .setInterpolator(new OvershootInterpolator()).start())
+                .setInterpolator(new DecelerateInterpolator()).start();
     }
 
     static void favorite(LifecycleOwner owner, View root, Product product, Runnable refresh) {

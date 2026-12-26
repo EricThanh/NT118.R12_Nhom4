@@ -7,7 +7,7 @@
     android:layout_marginTop="6dp"
     android:layout_marginEnd="16dp"
     android:layout_marginBottom="6dp"
-    android:background="@drawable/bg_card"
+    android:background="@drawable/bg_ui_card"
     android:padding="12dp">
 
     <androidx.constraintlayout.widget.Guideline
@@ -21,9 +21,9 @@
         android:id="@+id/ivProduct"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@color/bg_gray_light"
+        android:background="@drawable/bg_ui_tile"
         android:contentDescription="Sản phẩm"
-        android:scaleType="centerCrop"
+        android:scaleType="fitCenter"
         android:src="@drawable/placeholder_shoe"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintDimensionRatio="1:1"
@@ -40,7 +40,7 @@
         android:maxLines="2"
         android:text="Product Name"
         android:textColor="@color/text_primary"
-        android:textSize="17sp"
+        android:textSize="15sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/guide_image"
@@ -55,7 +55,7 @@
         android:maxLines="1"
         android:ellipsize="end"
         android:text="0đ"
-        android:textColor="@color/text_primary"
+        android:textColor="@color/primary"
         android:textSize="17sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
@@ -78,7 +78,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Giảm số lượng"
             android:padding="9dp"
-            android:src="@drawable/ic_back"
+            android:src="@drawable/ic_minus"
             app:tint="@color/text_primary" />
 
         <TextView
@@ -86,7 +86,7 @@
             android:layout_width="40dp"
             android:layout_height="34dp"
             android:layout_marginHorizontal="6dp"
-            android:background="@drawable/bg_card"
+            android:background="@drawable/bg_ui_outline"
             android:gravity="center"
             android:text="1"
             android:textColor="@color/text_primary"
@@ -100,8 +100,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Tăng số lượng"
             android:padding="9dp"
-            android:rotation="180"
-            android:src="@drawable/ic_back"
+            android:src="@drawable/ic_plus"
             app:tint="@color/text_primary" />
     </LinearLayout>
 

@@ -41,11 +41,20 @@ public interface Api {
     @POST("auth/login")
     Call<Auth> login(@Body Map<String, String> data);
 
+    @POST("auth/forgot")
+    Call<Message> forgot(@Body Map<String, String> data);
+
+    @POST("auth/reset")
+    Call<Message> reset(@Body Map<String, String> data);
+
     @POST("auth/logout")
     Call<Message> logout();
 
     @GET("me")
     Call<User> me();
+
+    @POST("me/password")
+    Call<Message> changePassword(@Body Map<String, String> data);
 
     @PATCH("me")
     Call<User> update(@Body Map<String, String> data);
