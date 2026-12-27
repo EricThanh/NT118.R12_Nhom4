@@ -144,7 +144,7 @@ public class AccountFragment extends Fragment {
         TextView name = view.findViewById(R.id.tv_name);
         name.setText(result.fullName);
         ImageView avatar = view.findViewById(R.id.iv_avatar);
-        Glide.with(this).load(result.avatarUrl).centerCrop().into(avatar);
+        Glide.with(this).load(Catalog.resolveUrl(result.avatarUrl)).centerCrop().into(avatar);
     }
 
     private void edit(View view) {

@@ -188,8 +188,15 @@ public interface Api {
         public List<Product> best, lifetimeBest;
     }
 
+    class Upload {
+        public String imageUrl;
+    }
+
     @GET("seller/dashboard")
     Call<Dashboard> dashboard(@Query("week") int week);
+
+    @POST("seller/uploads")
+    Call<Upload> uploadProductImage(@Body okhttp3.RequestBody image);
 
     @GET("seller/products")
     Call<List<Product>> sellerProducts();

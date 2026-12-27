@@ -5,7 +5,11 @@ import com.example.nt118r12.models.Order;
 import java.util.Map;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
+import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
 import org.junit.Test;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
@@ -27,8 +31,23 @@ public class SellerApiTest {
                 .addConverterFactory(GsonConverterFactory.create()).build().create(Api.class);
         token.set(api.login(Map.of("email","seller1@test.com","password","123456")).execute().body().token);
         assertEquals(11,api.sellerProducts().execute().body().size());
+        byte[] pngBytes = new byte[]{
+                (byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+                0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52
+        };
+        Api.Upload uploaded = api.uploadProductImage(RequestBody.create(MediaType.parse("image/png"), pngBytes))
+                .execute().body();
+        assertNotNull(uploaded);
+        assertTrue(uploaded.imageUrl.matches("/uploads/[a-f0-9]{32}\\.png"));
+        try (Response imgRes = new OkHttpClient().newCall(
+                new Request.Builder().url("http://127.0.0.1:" + port + uploaded.imageUrl).build()).execute()) {
+            assertEquals(200, imgRes.code());
+            assertEquals("image/png", imgRes.header("Content-Type"));
+            assertArrayEquals(pngBytes, imgRes.body().bytes());
+        }
         Product product = api.createProduct(Map.of("name","Mẫu thử","categoryName","Áo nam","price",250000,
-                "stockQuantity",10,"sizes",List.of("M","S"),"isActive",false)).execute().body();
+                "stockQuantity",10,"sizes",List.of("M","S"),"isActive",false,"imageUrl",uploaded.imageUrl)).execute().body();
+        assertEquals(uploaded.imageUrl, product.imageUrl);
         assertEquals("S,M",product.sizes);
         assertEquals(0,api.sellerProduct(product.id).execute().body().isActive);
         assertEquals(4,api.editProduct(product.id,Map.of("stockQuantity",4)).execute().body().stockQuantity);

@@ -40,6 +40,7 @@ function phone(value, optional = false) {
 function image(value) {
   const url = text(value, 'Đường dẫn ảnh', 2048, true)
   if (!url) return null
+  if (/^\/uploads\/[a-f0-9]{32}\.(?:jpg|png|webp)$/.test(url)) return url
   check(URL.canParse(url) && new URL(url).protocol === 'https:' && !new URL(url).username &&
     !new URL(url).password, 'Đường dẫn ảnh phải dùng HTTPS.')
   return url

@@ -13,7 +13,7 @@ async function client(t, db) {
   const server = app(db).listen(0, '127.0.0.1')
   await require('node:events').once(server, 'listening')
   t.after(() => server.close())
-  return async (method, path, status, token, data) => {
+  const fn = async (method, path, status, token, data) => {
     const res = await fetch('http://127.0.0.1:' + server.address().port + path, {
       method, headers: { 'Content-Type':'application/json', Authorization: 'Bearer ' + (token || '') },
       body: JSON.stringify(data)
@@ -28,6 +28,8 @@ async function client(t, db) {
     if (status >= 400) assert.ok(body.message)
     return body
   }
+  fn.base = 'http://127.0.0.1:' + server.address().port
+  return fn
 }
 
 test('Đăng ký, đăng nhập, sửa hồ sơ, mở shop và thu hồi riêng từng phiên', async t => {
@@ -359,7 +361,7 @@ async function selling(t) {
 }
 
 test('Chỉ chủ shop quản lý sản phẩm, danh mục, cỡ, tồn và trạng thái',async t=>{
-  const {call,buyer,other,shop,get} = await selling(t)
+  const {call,buyer,seller,other,shop,get} = await selling(t)
   await call('GET','/seller/products',401)
   for(const path of ['/orders','/products','/vouchers','/dashboard']) await shop(path,null,403,'GET',buyer)
   assert.equal((await shop('/products')).length,11)
@@ -378,6 +380,19 @@ test('Chỉ chủ shop quản lý sản phẩm, danh mục, cỡ, tồn và tr�
   await shop(path,{isActive:1,stockQuantity:5})
   await shop(path,{expectedStock:3,stockQuantity:10},409)
   assert.equal((await get('/products?q=ao%20moi')).total,1)
+  const samplePng = fs.readFileSync(require('node:path').join(__dirname,'images','products','01-giay-nike-react-miler.png'))
+  assert.equal((await fetch(call.base+'/seller/uploads',{method:'POST',headers:{'Content-Type':'image/png'},body:samplePng})).status,401)
+  assert.equal((await fetch(call.base+'/seller/uploads',{method:'POST',headers:{'Content-Type':'image/png',Authorization:'Bearer '+buyer},body:samplePng})).status,403)
+  assert.equal((await fetch(call.base+'/seller/uploads',{method:'POST',headers:{'Content-Type':'image/png',Authorization:'Bearer '+seller},body:Buffer.from('not-an-image')})).status,400)
+  const upRes = await fetch(call.base+'/seller/uploads',{method:'POST',headers:{'Content-Type':'image/png',Authorization:'Bearer '+seller},body:samplePng})
+  assert.equal(upRes.status,201)
+  const {imageUrl} = await upRes.json()
+  assert.match(imageUrl,/^\/uploads\/[a-f0-9]{32}\.png$/)
+  const served = await fetch(call.base+imageUrl)
+  assert.equal(served.status,200)
+  assert.deepEqual(Buffer.from(await served.arrayBuffer()),samplePng)
+  assert.equal((await shop(path,{imageUrl})).imageUrl,imageUrl)
+  await shop(path,{imageUrl:'/uploads/../../etc/passwd.png'},400)
   await shop(path,null,200,'DELETE')
   await shop('/products/1',null,409,'DELETE')
   await shop('/products/1',{isActive:0})

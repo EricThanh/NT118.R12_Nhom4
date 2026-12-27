@@ -7,7 +7,9 @@ import android.text.Spanned;
 import android.text.style.AbsoluteSizeSpan;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
+import com.example.nt118r12.Catalog;
 import com.example.nt118r12.MoneyUtil;
 import com.example.nt118r12.R;
 import com.example.nt118r12.models.Product;
@@ -66,6 +68,7 @@ public class SellerHomepageActivity extends SellerScreen {
             card.setVisibility(i<data.lifetimeBest.size() ? View.VISIBLE : View.GONE);
             if (i>=data.lifetimeBest.size()) continue;
             Product p = data.lifetimeBest.get(i);
+            Catalog.photo((ImageView)card.getChildAt(0),p);
             ViewGroup info = group(card,1);
             text(info,0).setText(p.getName());
             text(info,1).setText(MoneyUtil.vnd(p.getPrice()));

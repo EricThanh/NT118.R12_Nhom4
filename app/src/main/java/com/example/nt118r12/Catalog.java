@@ -26,9 +26,21 @@ public final class Catalog {
                 .putExtra(ProductDetailActivity.PRODUCT_EXTRA, product.id));
     }
 
+    public static String resolveUrl(String url) {
+        if (url == null) return null;
+        String trimmed = url.trim();
+        if (trimmed.isEmpty()) return null;
+        if (trimmed.startsWith("/")) {
+            String base = BuildConfig.BASE_URL;
+            return (base.endsWith("/") ? base.substring(0, base.length() - 1) : base) + trimmed;
+        }
+        return trimmed;
+    }
+
     public static void photo(ImageView image, Product product) {
-        int fallback = product.categoryName.startsWith("Giày") ? R.drawable.placeholder_shoe : R.drawable.ic_bag;
-        Glide.with(image).load(product.imageUrl).placeholder(fallback).error(fallback).fitCenter().into(image);
+        int fallback = product.categoryName != null && product.categoryName.startsWith("Giày")
+                ? R.drawable.placeholder_shoe : R.drawable.ic_bag;
+        Glide.with(image).load(resolveUrl(product.imageUrl)).placeholder(fallback).error(fallback).fitCenter().into(image);
         image.setContentDescription(product.getName());
     }
 

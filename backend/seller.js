@@ -1,6 +1,18 @@
+const fs = require('node:fs')
+const path = require('node:path')
+const crypto = require('node:crypto')
 const express = require('express')
 const { check, fields, text, image } = require('./validation')
 const { categories } = require('./catalog')
+
+function detectImageExt(buf) {
+  if (!Buffer.isBuffer(buf) || buf.length < 12) return null
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'jpg'
+  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47 &&
+      buf[4] === 0x0d && buf[5] === 0x0a && buf[6] === 0x1a && buf[7] === 0x0a) return 'png'
+  if (buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP') return 'webp'
+  return null
+}
 
 function integer(value, min, label, max = 999999999999999) {
   check(Number.isSafeInteger(value) && value >= min && value <= max, label + ' không hợp lệ.')
@@ -69,6 +81,18 @@ module.exports = function seller(app,db,authorize) {
         VALUES(?,?,?,?,?,?,?,?,?,?)`).run(...values,new Date().toISOString()).lastInsertRowid
     }
     return one.get(seller,id)
+  })
+  router.post('/uploads', express.raw({
+    type: ['image/jpeg', 'image/png', 'image/webp', 'application/octet-stream'],
+    limit: '5mb'
+  }), (req, res) => {
+    const ext = detectImageExt(req.body)
+    check(ext, 'Tệp ảnh phải có định dạng JPG, PNG hoặc WEBP.')
+    const dir = app.locals.uploadsDir
+    fs.mkdirSync(dir, { recursive: true })
+    const file = crypto.randomBytes(16).toString('hex') + '.' + ext
+    fs.writeFileSync(path.join(dir, file), req.body)
+    res.status(201).json({ imageUrl: '/uploads/' + file })
   })
   router.post('/products',saveProduct)
   router.patch('/products/:id',saveProduct)
