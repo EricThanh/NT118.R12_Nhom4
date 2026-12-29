@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.PopupMenu;
 import android.widget.TextView;
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.GridLayoutManager;
 
@@ -17,8 +18,18 @@ public class ProductListFragment extends CatalogFragment {
     public void onViewCreated(@NonNull View root, Bundle state) {
         setup(root,R.id.rv_products_grid,R.id.tv_items_found,R.layout.item_product_grid,
                 new GridLayoutManager(requireContext(),2));
+        View filterBtn = root.findViewById(R.id.btn_filter);
+        SystemBars.padTop((View) filterBtn.getParent());
+        root.findViewById(R.id.btn_back).setOnClickListener(v -> backToHome());
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
+                new OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        backToHome();
+                    }
+                });
         watch(root.findViewById(R.id.et_search_products));
-        root.findViewById(R.id.btn_filter).setOnClickListener(v ->
+        filterBtn.setOnClickListener(v ->
                 FilterSortBottomSheet.show(this, query, filters -> {
                     query.clear();
                     query.putAll(filters);
@@ -45,6 +56,15 @@ public class ProductListFragment extends CatalogFragment {
             });
             menu.show();
         });
+    }
+
+    private void backToHome() {
+        if (!isAdded()) return;
+        if (requireActivity() instanceof MainActivity) {
+            ((MainActivity) requireActivity()).returnToHome();
+        } else {
+            requireActivity().getOnBackPressedDispatcher().onBackPressed();
+        }
     }
 
     private void sortLabel(View root) {

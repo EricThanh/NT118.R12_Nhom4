@@ -81,7 +81,7 @@
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:text="4.000.000đ"
-                android:textColor="@color/seller_ink"
+                android:textColor="@color/primary"
                 android:textSize="13sp" />
 
             <TextView

@@ -16,9 +16,6 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatButton;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
 public class AccountFragment extends Fragment {
@@ -27,16 +24,7 @@ public class AccountFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_account, container, false);
-
-        final int rootPadTop = view.getPaddingTop();
-        ViewCompat.setOnApplyWindowInsetsListener(view, (v, windowInsets) -> {
-            Insets bars = windowInsets.getInsets(
-                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            v.setPadding(v.getPaddingLeft(), rootPadTop + bars.top,
-                    v.getPaddingRight(), v.getPaddingBottom());
-            return windowInsets;
-        });
-        ViewCompat.requestApplyInsets(view);
+        SystemBars.padTop(view);
 
         view.findViewById(R.id.menu_orders).setOnClickListener(v ->
                 startActivity(new Intent(getActivity(), CustomerOrdersActivity.class)));

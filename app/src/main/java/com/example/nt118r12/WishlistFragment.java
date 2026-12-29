@@ -3,8 +3,6 @@ package com.example.nt118r12;
 import android.os.Bundle;
 import android.view.View;
 import androidx.annotation.NonNull;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 public class WishlistFragment extends CatalogFragment {
@@ -14,13 +12,7 @@ public class WishlistFragment extends CatalogFragment {
     public void onViewCreated(@NonNull View view, Bundle state) {
         query.put("scope","favorites");
         setup(view,R.id.rv_wishlist,R.id.tv_empty,R.layout.item_wishlist_product,new LinearLayoutManager(requireContext()));
-        View header = view.findViewById(R.id.header_wishlist);
-        int padding = header.getPaddingTop();
-        ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
-            int top = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()).top;
-            header.setPadding(header.getPaddingLeft(),padding + top,header.getPaddingRight(),header.getPaddingBottom());
-            return insets;
-        });
+        SystemBars.padTop(view.findViewById(R.id.header_wishlist));
         view.findViewById(R.id.btn_back).setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
         watch(view.findViewById(R.id.et_search));
         view.findViewById(R.id.btn_add_all_to_cart).setOnClickListener(v -> {

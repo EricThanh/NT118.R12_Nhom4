@@ -1,20 +1,22 @@
 package com.example.nt118r12;
 
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import com.example.nt118r12.models.CartItem;
 import com.example.nt118r12.network.Network;
 import java.util.List;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
-
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
-import androidx.fragment.app.Fragment;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -55,6 +57,8 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        SystemBars.lightBars(this);
+        SystemBars.padBottom(findViewById(R.id.bottom_nav_layout), false);
 
         navHome = findViewById(R.id.nav_home);
         navWishlist = findViewById(R.id.nav_wishlist);
@@ -66,29 +70,73 @@ public class MainActivity extends AppCompatActivity {
         navCart.setOnClickListener(v -> switchFragment(new CartFragment(), navCart));
         navAccount.setOnClickListener(v -> switchFragment(new AccountFragment(), navAccount));
 
+        getSupportFragmentManager().addOnBackStackChangedListener(this::syncBottomNav);
 
+        if (handleTabIntent(getIntent())) {
+            return;
+        }
         if (savedInstanceState == null) {
             switchFragment(new HomeFragment(), navHome);
+        } else {
+            findViewById(android.R.id.content).post(this::syncBottomNav);
         }
     }
 
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleTabIntent(intent);
+    }
+
+    private boolean handleTabIntent(Intent intent) {
+        if (intent != null && "account".equals(intent.getStringExtra("tab"))) {
+            intent.removeExtra("tab");
+            switchFragment(new AccountFragment(), navAccount);
+            return true;
+        }
+        return false;
+    }
+
+    void returnToHome() {
+        FragmentManager fm = getSupportFragmentManager();
+        if (fm.isStateSaved()) return;
+        if (fm.getBackStackEntryCount() > 0) {
+            fm.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        }
+        Fragment current = fm.findFragmentById(R.id.fragment_container);
+        if (!(current instanceof HomeFragment)) {
+            fm.beginTransaction().replace(R.id.fragment_container, new HomeFragment()).commit();
+        }
+        updateBottomNav(navHome);
+    }
+
     private void switchFragment(Fragment fragment, ImageView selectedNav) {
-        getSupportFragmentManager()
-                .beginTransaction()
+        FragmentManager fm = getSupportFragmentManager();
+        if (fm.isStateSaved()) return;
+        if (fm.getBackStackEntryCount() > 0) {
+            fm.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        }
+        fm.beginTransaction()
                 .replace(R.id.fragment_container, fragment)
                 .commit();
-
         updateBottomNav(selectedNav);
     }
 
-    private void updateBottomNav(ImageView selectedNav) {
+    private void syncBottomNav() {
+        Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+        if (current instanceof AccountFragment) updateBottomNav(navAccount);
+        else if (current instanceof CartFragment) updateBottomNav(navCart);
+        else if (current instanceof WishlistFragment) updateBottomNav(navWishlist);
+        else updateBottomNav(navHome);
+    }
 
+    private void updateBottomNav(ImageView selectedNav) {
         int unselectedColor = ContextCompat.getColor(this, R.color.text_muted);
         navHome.setImageTintList(ColorStateList.valueOf(unselectedColor));
         navWishlist.setImageTintList(ColorStateList.valueOf(unselectedColor));
         navCart.setImageTintList(ColorStateList.valueOf(unselectedColor));
         navAccount.setImageTintList(ColorStateList.valueOf(unselectedColor));
-
 
         int selectedColor = ContextCompat.getColor(this, R.color.primary);
         selectedNav.setImageTintList(ColorStateList.valueOf(selectedColor));

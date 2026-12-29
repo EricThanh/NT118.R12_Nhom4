@@ -26,6 +26,7 @@ public class DeliveryAddressActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_delivery_address);
+        SystemBars.lightBars(this);
         CustomerOrdersActivity.applySystemBarInsets(findViewById(R.id.root));
         api = Network.get(this).api;
         findViewById(R.id.ivBack).setOnClickListener(v -> finish());

@@ -96,7 +96,7 @@ public final class CartOptions {
                 for (int n=0;n<grid.getChildCount();n++) {
                     TextView c = (TextView)grid.getChildAt(n);
                     c.setBackgroundResource(n==index ? R.drawable.bg_chip_selected : R.drawable.bg_chip_unselected);
-                    c.setTextColor(ContextCompat.getColor(c.getContext(),n==index ? R.color.white : R.color.text_primary));
+                    c.setTextColor(ContextCompat.getColor(c.getContext(),n==index ? R.color.white : R.color.text_body));
                 }
             });
         }

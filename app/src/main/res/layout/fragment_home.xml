@@ -96,7 +96,7 @@
                     android:layout_marginStart="20dp"
                     android:layout_marginTop="20dp"
                     android:text="Bán chạy"
-                    android:textColor="@color/white_70"
+                    android:textColor="@color/text_body"
                     android:textSize="14sp"
                     app:layout_constraintTop_toTopOf="parent"
                     android:layout_marginEnd="12dp"
@@ -111,7 +111,7 @@
                     android:layout_marginTop="4dp"
                     android:layout_marginEnd="12dp"
                     android:text="Air Max 2090"
-                    android:textColor="@color/white"
+                    android:textColor="@color/text_primary"
                     android:textSize="22sp"
                     android:textStyle="bold"
                     app:layout_constraintTop_toBottomOf="@id/tv_banner_subtitle"
@@ -127,7 +127,7 @@
                     android:layout_marginStart="20dp"
                     android:layout_marginTop="16dp"
                     android:layout_marginBottom="20dp"
-                    android:background="@drawable/bg_ui_white_button"
+                    android:background="@drawable/bg_btn_small_dark"
                     android:elevation="0dp"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
@@ -135,7 +135,7 @@
                     android:stateListAnimator="@null"
                     android:text="Mua ngay"
                     android:textAllCaps="false"
-                    android:textColor="@color/primary"
+                    android:textColor="@color/white"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -159,19 +159,19 @@
                 android:layout_width="8dp"
                 android:layout_height="8dp"
                 android:layout_margin="4dp"
-                android:background="@drawable/bg_btn_primary" />
+                android:background="@drawable/bg_dot_active" />
 
             <View
                 android:layout_width="8dp"
                 android:layout_height="8dp"
                 android:layout_margin="4dp"
-                android:background="@drawable/bg_btn_disabled" />
+                android:background="@drawable/bg_dot_inactive" />
 
             <View
                 android:layout_width="8dp"
                 android:layout_height="8dp"
                 android:layout_margin="4dp"
-                android:background="@drawable/bg_btn_disabled" />
+                android:background="@drawable/bg_dot_inactive" />
         </LinearLayout>
 
         <LinearLayout
@@ -197,14 +197,14 @@
                 <FrameLayout
                     android:layout_width="64dp"
                     android:layout_height="64dp"
-                    android:background="@drawable/bg_ui_outline">
+                    android:background="@drawable/bg_category_icon">
 
                     <ImageView
                         android:layout_width="34dp"
                         android:layout_height="34dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_male"
-                        app:tint="@color/primary" />
+                        app:tint="@color/text_primary" />
                 </FrameLayout>
 
                 <TextView
@@ -228,14 +228,14 @@
                 <FrameLayout
                     android:layout_width="64dp"
                     android:layout_height="64dp"
-                    android:background="@drawable/bg_ui_outline">
+                    android:background="@drawable/bg_category_icon">
 
                     <ImageView
                         android:layout_width="34dp"
                         android:layout_height="34dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_female"
-                        app:tint="@color/primary" />
+                        app:tint="@color/text_primary" />
                 </FrameLayout>
 
                 <TextView
@@ -259,14 +259,14 @@
                 <FrameLayout
                     android:layout_width="64dp"
                     android:layout_height="64dp"
-                    android:background="@drawable/bg_ui_outline">
+                    android:background="@drawable/bg_category_icon">
 
                     <ImageView
                         android:layout_width="34dp"
                         android:layout_height="34dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_child"
-                        app:tint="@color/primary" />
+                        app:tint="@color/text_primary" />
                 </FrameLayout>
 
                 <TextView
@@ -290,14 +290,14 @@
                 <FrameLayout
                     android:layout_width="64dp"
                     android:layout_height="64dp"
-                    android:background="@drawable/bg_ui_outline">
+                    android:background="@drawable/bg_category_icon">
 
                     <ImageView
                         android:layout_width="34dp"
                         android:layout_height="34dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_discount"
-                        app:tint="@color/primary" />
+                        app:tint="@color/text_primary" />
                 </FrameLayout>
 
                 <TextView

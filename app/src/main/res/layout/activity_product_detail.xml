@@ -3,8 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white"
-    android:fitsSystemWindows="true"
+    android:background="@color/surface"
     android:orientation="vertical">
 
     <androidx.core.widget.NestedScrollView
@@ -333,7 +332,7 @@
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="56dp"
-            android:background="@drawable/bg_ui_outline"
+            android:background="@drawable/bg_quantity_selector"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="6dp">
@@ -383,7 +382,7 @@
             android:stateListAnimator="@null"
             android:text="Thêm vào giỏ - 4.000.000đ"
             android:textAllCaps="false"
-            android:textColor="@color/white"
+            android:textColor="@color/btn_primary_text"
             android:textSize="16sp" />
     </LinearLayout>
 </LinearLayout>

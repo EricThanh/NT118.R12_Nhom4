@@ -48,7 +48,7 @@ public final class Catalog {
         boolean liked = product.isFavorite() != product.saving;
         icon.setImageResource(liked ? R.drawable.ic_heart_filled : R.drawable.ic_heart);
         icon.setColorFilter(ContextCompat.getColor(icon.getContext(),
-                liked ? android.R.color.holo_red_light : R.color.seller_ink));
+                liked ? R.color.primary : R.color.text_primary));
         icon.setContentDescription(product.isFavorite() ? "Bỏ yêu thích" : "Thêm vào yêu thích");
         icon.setEnabled(!product.saving);
     }

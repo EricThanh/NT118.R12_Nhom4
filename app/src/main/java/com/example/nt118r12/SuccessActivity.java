@@ -2,6 +2,7 @@ package com.example.nt118r12;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import com.example.nt118r12.network.Network;
@@ -15,6 +16,11 @@ public class SuccessActivity extends AppCompatActivity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_success);
+        SystemBars.lightBars(this);
+        ViewGroup content = findViewById(android.R.id.content);
+        if (content != null && content.getChildCount() > 0) {
+            SystemBars.padAll(content.getChildAt(0), false);
+        }
         ids = getIntent().getLongArrayExtra("orders");
         if (ids == null || ids.length == 0) {finish(); return;}
         next = state == null ? 0 : state.getInt("next");

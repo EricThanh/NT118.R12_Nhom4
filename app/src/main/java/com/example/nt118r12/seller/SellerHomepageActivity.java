@@ -26,7 +26,8 @@ public class SellerHomepageActivity extends SellerScreen {
         setup(R.layout.activity_seller_homepage,R.id.nav_home);
         ViewGroup header = (ViewGroup)findViewById(R.id.btn_notification).getParent();
         panel = (ViewGroup)header.getParent();
-        name = text(header,1);
+        findViewById(R.id.btn_back).setOnClickListener(v -> exitToBuyerAccount());
+        name = text(header,2);
         text(group(panel,1),1).setText("—");
         TextView vouchers = text(group(panel,1),2);
         vouchers.setText("Quản lý mã giảm giá ›");

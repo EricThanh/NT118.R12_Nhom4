@@ -21,6 +21,9 @@
             android:layout_height="48dp"
             android:padding="12dp"
             android:src="@drawable/ic_back"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Quay lại"
+            app:tint="@color/text_primary"
             android:layout_marginStart="8dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
@@ -164,13 +167,21 @@
     </ScrollView>
 
 
+    <View
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:background="@color/border"
+        app:layout_constraintBottom_toTopOf="@id/bottomLayout"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/bottomLayout"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:padding="16dp"
-        android:background="@color/white"
-        android:elevation="8dp"
+        android:background="@color/surface"
+        android:elevation="0dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -202,8 +213,9 @@
             android:layout_height="56dp"
             android:layout_marginTop="16dp"
             android:background="@drawable/bg_ui_primary"
+            android:elevation="0dp"
             android:text="Đặt hàng"
-            android:textColor="@color/white"
+            android:textColor="@color/btn_primary_text"
             android:textStyle="bold"
             android:textAllCaps="false"
             android:stateListAnimator="@null"

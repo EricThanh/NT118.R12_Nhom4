@@ -1,4 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.NT118R12" parent="Theme.MaterialComponents.Light.NoActionBar.Bridge" />
+    <style name="Theme.NT118R12" parent="Theme.MaterialComponents.Light.NoActionBar.Bridge">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryVariant">@color/surface</item>
+        <item name="colorSecondary">@color/primary</item>
+        <item name="android:windowBackground">@color/bg_gray_light</item>
+        <item name="android:statusBarColor">@color/bg_gray_light</item>
+        <item name="android:navigationBarColor">@color/surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_body</item>
+        <item name="android:textColorHint">@color/text_muted</item>
+    </style>
 </resources>

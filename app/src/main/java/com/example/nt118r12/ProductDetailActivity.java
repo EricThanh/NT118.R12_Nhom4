@@ -34,6 +34,9 @@ public class ProductDetailActivity extends AppCompatActivity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_product_detail);
+        SystemBars.lightBars(this);
+        SystemBars.padTop((View) findViewById(R.id.btn_back).getParent());
+        SystemBars.padBottom((View) findViewById(R.id.btn_add_to_cart).getParent(), false);
         api = Network.get(this).api;
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
         favorite = findViewById(R.id.btn_favorite);
@@ -160,8 +163,8 @@ public class ProductDetailActivity extends AppCompatActivity {
                 String value = sizes[position];
                 chip.setText(value);
                 boolean active = value.equals(selectedSize);
-                chip.setBackgroundResource(active ? R.drawable.bg_ui_primary : R.drawable.bg_ui_outline);
-                chip.setTextColor(ContextCompat.getColor(chip.getContext(),active ? R.color.white : R.color.seller_ink));
+                chip.setBackgroundResource(active ? R.drawable.bg_chip_selected : R.drawable.bg_chip_unselected);
+                chip.setTextColor(ContextCompat.getColor(chip.getContext(),active ? R.color.white : R.color.text_body));
                 chip.setOnClickListener(v -> {
                     selectedSize = value;
                     notifyDataSetChanged();

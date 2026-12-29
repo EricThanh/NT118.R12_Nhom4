@@ -27,9 +27,11 @@ public class CheckoutActivity extends AppCompatActivity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_checkout);
+        SystemBars.lightBars(this);
         api = Network.get(this).api;
         online = state != null && state.getBoolean("online");
-        CustomerOrdersActivity.applySystemBarInsets((View)findViewById(R.id.headerLayout).getParent());
+        SystemBars.padTop(findViewById(R.id.headerLayout));
+        SystemBars.padBottom(findViewById(R.id.bottomLayout), false);
         list = findViewById(R.id.rvOrderItems);
         list.setLayoutManager(new LinearLayoutManager(this));
         ViewGroup panel = (ViewGroup)list.getParent();

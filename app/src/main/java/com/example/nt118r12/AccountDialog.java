@@ -97,7 +97,7 @@ public final class AccountDialog {
         button.setElevation(0);
         button.setAllCaps(false);
         button.setBackgroundResource(primary ? R.drawable.bg_btn_primary : R.drawable.bg_btn_outline_primary);
-        button.setTextColor(ContextCompat.getColor(panel.getContext(), primary ? R.color.white : R.color.primary));
+        button.setTextColor(ContextCompat.getColor(panel.getContext(), primary ? R.color.white : R.color.text_primary));
         button.setText(label);
         button.setOnClickListener(v -> task.run());
         add(button);
@@ -162,11 +162,11 @@ public final class AccountDialog {
                     boolean chosen = n==stars-1;
                     b.setSelected(chosen);
                     b.setBackgroundResource(chosen ? R.drawable.bg_btn_primary : R.drawable.bg_btn_outline_primary);
-                    b.setTextColor(ContextCompat.getColor(panel.getContext(),chosen ? R.color.white : R.color.primary));
+                    b.setTextColor(ContextCompat.getColor(panel.getContext(),chosen ? R.color.white : R.color.text_primary));
                 }
             });
             button.setBackgroundResource(R.drawable.bg_btn_outline_primary);
-            button.setTextColor(ContextCompat.getColor(panel.getContext(),R.color.primary));
+            button.setTextColor(ContextCompat.getColor(panel.getContext(),R.color.text_primary));
         }
         add(line);
         if (previous!=null && previous>=1 && previous<=5) line.getChildAt(previous-1).performClick();

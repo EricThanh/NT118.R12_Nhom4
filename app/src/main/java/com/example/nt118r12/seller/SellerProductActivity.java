@@ -83,7 +83,7 @@ public class SellerProductActivity extends SellerScreen {
         for (int i=0;i<tabs.length;i++) {
             boolean selected = i==tab;
             tabs[i].setBackgroundResource(selected ? R.drawable.seller_bg_tab_selected : R.drawable.seller_bg_tab);
-            tabs[i].setTextColor(ContextCompat.getColor(this,selected ? R.color.white : R.color.seller_gray_text));
+            tabs[i].setTextColor(ContextCompat.getColor(this,selected ? R.color.white : R.color.text_body));
             tabs[i].setTypeface(ResourcesCompat.getFont(this,selected ? R.font.montserrat_semibold : R.font.montserrat_bold));
         }
         String q = fold(search.getText().toString());

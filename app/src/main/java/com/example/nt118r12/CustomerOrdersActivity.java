@@ -8,9 +8,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.nt118r12.adapters.OrderAdapter;
@@ -37,6 +34,7 @@ public class CustomerOrdersActivity extends AppCompatActivity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_customer_orders);
+        SystemBars.lightBars(this);
         applySystemBarInsets(findViewById(R.id.root));
         api = Network.get(this).api;
         findViewById(R.id.ivBack).setOnClickListener(v -> finish());
@@ -87,9 +85,9 @@ public class CustomerOrdersActivity extends AppCompatActivity {
     private void filter() {
         if (pending != null) return;
         for (int i=0;i<tabs.length;i++) {
-            tabs[i].setBackgroundResource(0);
+            tabs[i].setBackgroundResource(i==tab ? R.drawable.bg_tab_selected_underline : 0);
             tabs[i].setTypeface(null,i==tab ? Typeface.BOLD : Typeface.NORMAL);
-            tabs[i].setTextColor(ContextCompat.getColor(this,i==tab ? R.color.status_orange : R.color.text_primary));
+            tabs[i].setTextColor(ContextCompat.getColor(this,i==tab ? R.color.primary : R.color.text_body));
         }
         List<Order> rows = new ArrayList<>();
         for (Order order : orders) if (tab==0 || states[tab].equals(order.status)) rows.add(order);
@@ -117,10 +115,6 @@ public class CustomerOrdersActivity extends AppCompatActivity {
     }
 
     static void applySystemBarInsets(View root) {
-        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            return insets;
-        });
+        SystemBars.padAll(root, false);
     }
 }

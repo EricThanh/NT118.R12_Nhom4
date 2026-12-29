@@ -245,7 +245,7 @@
             android:stateListAnimator="@null"
             android:text="Dùng địa chỉ này"
             android:textAllCaps="false"
-            android:textColor="@color/white"
+            android:textColor="@color/btn_primary_text"
             android:textSize="17sp"
             android:textStyle="bold" />
     </LinearLayout>

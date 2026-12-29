@@ -3,8 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white"
-    android:fitsSystemWindows="true"
+    android:background="@color/surface"
     android:orientation="vertical">
 
     <LinearLayout
@@ -342,7 +341,7 @@
             android:stateListAnimator="@null"
             android:text="Xác nhận đơn"
             android:textAllCaps="false"
-            android:textColor="@color/white"
+            android:textColor="@color/btn_primary_text"
             android:textSize="16sp" />
     </LinearLayout>
 </LinearLayout>

@@ -27,6 +27,7 @@ public class OrderTrackingActivity extends AppCompatActivity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_order_tracking);
+        SystemBars.lightBars(this);
         CustomerOrdersActivity.applySystemBarInsets(findViewById(R.id.root));
         findViewById(R.id.ivBack).setOnClickListener(v -> finish());
         title = findViewById(R.id.tvHeaderTitle);

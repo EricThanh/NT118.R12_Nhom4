@@ -8,10 +8,6 @@ import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import com.example.nt118r12.models.Product;
 import com.example.nt118r12.network.Api;
@@ -19,7 +15,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class HomeFragment extends CatalogFragment {
-    private boolean lightStatusBars;
 
     public HomeFragment() { super(R.layout.fragment_home); }
 
@@ -27,16 +22,7 @@ public class HomeFragment extends CatalogFragment {
     public void onViewCreated(@NonNull View view, Bundle state) {
         setup(view, R.id.rv_new_products, R.id.tv_new_products, R.layout.item_product_horizontal,
                 new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
-        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(requireActivity().getWindow(), view);
-        lightStatusBars = bars.isAppearanceLightStatusBars();
-        if (android.os.Build.VERSION.SDK_INT >= 35) bars.setAppearanceLightStatusBars(true);
-        View header = view.findViewById(R.id.header_container);
-        int padding = Math.round(16 * getResources().getDisplayMetrics().density);
-        ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
-            int top = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()).top;
-            header.setPadding(header.getPaddingLeft(), top + padding, header.getPaddingRight(), header.getPaddingBottom());
-            return insets;
-        });
+        SystemBars.padTop(view.findViewById(R.id.header_container));
 
         EditText search = view.findViewById(R.id.et_search);
         search.setSingleLine();
@@ -64,13 +50,6 @@ public class HomeFragment extends CatalogFragment {
         banner.setVisibility(View.INVISIBLE);
         view.findViewById(R.id.ll_dots).setVisibility(View.INVISIBLE);
         view.post(() -> { if (getView() == view) banner(view); });
-    }
-
-    @Override
-    public void onDestroyView() {
-        WindowCompat.getInsetsController(requireActivity().getWindow(), requireView())
-                .setAppearanceLightStatusBars(lightStatusBars);
-        super.onDestroyView();
     }
 
     private void banner(View view) {
@@ -101,7 +80,7 @@ public class HomeFragment extends CatalogFragment {
         view.findViewById(R.id.btn_buy_now).setOnClickListener(v -> card.performClick());
         ViewGroup dots = view.findViewById(R.id.ll_dots);
         for (int i = 0; i < dots.getChildCount(); i++) {
-            dots.getChildAt(i).setBackgroundResource(i == index ? R.drawable.bg_btn_primary : R.drawable.bg_btn_disabled);
+            dots.getChildAt(i).setBackgroundResource(i == index ? R.drawable.bg_dot_active : R.drawable.bg_dot_inactive);
         }
     }
 

@@ -1,5 +1,6 @@
 package com.example.nt118r12.seller;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -8,9 +9,11 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import com.example.nt118r12.AccountDialog;
 import com.example.nt118r12.Catalog;
+import com.example.nt118r12.MainActivity;
 import com.example.nt118r12.models.Order;
 import com.example.nt118r12.network.Api;
 import com.example.nt118r12.network.Network;
@@ -27,9 +30,25 @@ abstract class SellerScreen extends AppCompatActivity {
     void setup(int layout,int nav) {
         setContentView(layout);
         SellerUi.applyLightStatusBar(this);
-        if (nav != 0) SellerNavHelper.setup(this,nav);
+        if (nav != 0) {
+            SellerNavHelper.setup(this,nav);
+            getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                @Override
+                public void handleOnBackPressed() {
+                    exitToBuyerAccount();
+                }
+            });
+        }
         root = findViewById(android.R.id.content);
         api = Network.get(this).api;
+    }
+
+    void exitToBuyerAccount() {
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.putExtra("tab", "account");
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
+        finish();
     }
 
     @Override

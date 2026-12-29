@@ -59,7 +59,7 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.Holder> {
         TextView button = h.text(R.id.btnAction);
         button.setText(order.canPay() ? "Thanh toán" : again ? "Mua lại" : "Xem chi tiết");
         button.setBackgroundResource(primary ? R.drawable.bg_btn_primary : R.drawable.bg_btn_outline_primary);
-        button.setTextColor(ContextCompat.getColor(button.getContext(),primary ? R.color.white : R.color.primary));
+        button.setTextColor(ContextCompat.getColor(button.getContext(),primary ? R.color.white : R.color.text_primary));
         h.itemView.setOnClickListener(v -> details.accept(order));
         button.setOnClickListener(v -> action.accept(order));
     }

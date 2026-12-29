@@ -3,11 +3,11 @@ package com.example.nt118r12;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
+import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.activity.ComponentActivity;
-
 
 public class RegisterActivity extends ComponentActivity {
 
@@ -17,6 +17,12 @@ public class RegisterActivity extends ComponentActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
+        SystemBars.lightBars(this);
+        ViewGroup content = findViewById(android.R.id.content);
+        if (content != null && content.getChildCount() > 0 && content.getChildAt(0) instanceof ViewGroup) {
+            ViewGroup scroll = (ViewGroup) content.getChildAt(0);
+            if (scroll.getChildCount() > 0) SystemBars.padAll(scroll.getChildAt(0), true);
+        }
 
         ImageView btnBack = findViewById(R.id.btnBack);
         ImageView ivTogglePassword = findViewById(R.id.ivTogglePassword);

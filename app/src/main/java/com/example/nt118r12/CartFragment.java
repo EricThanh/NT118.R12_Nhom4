@@ -9,8 +9,6 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -43,12 +41,7 @@ public class CartFragment extends Fragment implements CartAdapter.Listener {
 
     @Override
     public void onViewCreated(@NonNull View root, Bundle state) {
-        int top = root.getPaddingTop();
-        ViewCompat.setOnApplyWindowInsetsListener(root,(v,insets) -> {
-            int bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()).top;
-            v.setPadding(v.getPaddingLeft(),top+bars,v.getPaddingRight(),v.getPaddingBottom());
-            return insets;
-        });
+        SystemBars.padTop(root);
         api = Network.get(requireContext()).api;
         title = root.findViewById(R.id.tv_title);
         amount = root.findViewById(R.id.tv_total_amount);

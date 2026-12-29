@@ -31,7 +31,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="Nike React Miler"
-            android:textColor="#263445"
+            android:textColor="@color/text_primary"
             android:textSize="15sp" />
 
         <TextView
@@ -42,7 +42,7 @@
             android:fontFamily="@font/montserrat_semibold"
             android:includeFontPadding="false"
             android:text="Kích cỡ: EU 42"
-            android:textColor="#596579"
+            android:textColor="@color/text_body"
             android:textSize="13sp" />
 
         <TextView
@@ -55,7 +55,7 @@
             android:maxLines="1"
             android:ellipsize="end"
             android:text="4.250.000đ"
-            android:textColor="#263445"
+            android:textColor="@color/primary"
             android:textSize="14sp" />
 
     </LinearLayout>
@@ -69,7 +69,7 @@
         android:fontFamily="@font/montserrat_regular"
         android:includeFontPadding="false"
         android:text="x1"
-        android:textColor="#596579"
+        android:textColor="@color/text_body"
         android:textSize="16sp" />
 
 </LinearLayout>

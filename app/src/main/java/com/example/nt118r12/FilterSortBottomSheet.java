@@ -168,7 +168,7 @@ public final class FilterSortBottomSheet {
 
     private void paint(TextView chip, boolean selected) {
         chip.setBackgroundResource(selected ? R.drawable.bg_chip_selected : R.drawable.bg_chip_unselected);
-        chip.setTextColor(ContextCompat.getColor(view.getContext(),selected ? R.color.white : R.color.text_primary));
+        chip.setTextColor(ContextCompat.getColor(view.getContext(),selected ? R.color.white : R.color.text_body));
     }
 
     private void priceChanged() {

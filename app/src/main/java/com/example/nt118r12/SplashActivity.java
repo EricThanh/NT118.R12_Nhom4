@@ -2,8 +2,9 @@ package com.example.nt118r12;
 
 import android.content.Intent;
 import android.os.Bundle;
-import androidx.activity.ComponentActivity;
+import android.view.ViewGroup;
 import android.widget.Button;
+import androidx.activity.ComponentActivity;
 import com.example.nt118r12.network.Api;
 import com.example.nt118r12.network.ApiCallback;
 import com.example.nt118r12.network.Network;
@@ -11,10 +12,18 @@ import retrofit2.Call;
 
 public class SplashActivity extends ComponentActivity {
 
+    private Call<?> check;
+    private CharSequence loginLabel;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
+        SystemBars.lightBars(this);
+        ViewGroup content = findViewById(android.R.id.content);
+        if (content != null && content.getChildCount() > 0) {
+            SystemBars.padAll(content.getChildAt(0), false);
+        }
 
         Button btnRegister = findViewById(R.id.btnRegister);
         Button btnLogin = findViewById(R.id.btnLogin);
@@ -22,17 +31,9 @@ public class SplashActivity extends ComponentActivity {
         loginLabel = btnLogin.getText();
         btnRegister.setElevation(0);
         btnLogin.setElevation(0);
-        btnRegister.setOnClickListener(v -> {
-            startActivity(new Intent(SplashActivity.this, RegisterActivity.class));
-        });
-
-        btnLogin.setOnClickListener(v -> {
-            startActivity(new Intent(SplashActivity.this, LoginActivity.class));
-        });
+        btnRegister.setOnClickListener(v -> startActivity(new Intent(SplashActivity.this, RegisterActivity.class)));
+        btnLogin.setOnClickListener(v -> startActivity(new Intent(SplashActivity.this, LoginActivity.class)));
     }
-
-    private Call<?> check;
-    private CharSequence loginLabel;
 
     @Override
     protected void onStart() {
