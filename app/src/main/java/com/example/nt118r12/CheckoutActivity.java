@@ -49,13 +49,9 @@ public class CheckoutActivity extends AppCompatActivity {
         place.setEnabled(false);
         findViewById(R.id.ivBack).setOnClickListener(v -> {if (!busy) finish();});
         addressRow.setOnClickListener(v -> chooseAddress());
-        paymentRow.setOnClickListener(v -> {
-            AccountDialog dialog = new AccountDialog(this,this,"Phương thức thanh toán");
-            dialog.action("Thanh toán khi nhận hàng",!online,() -> {method(false); dialog.dismiss();});
-            dialog.action("Thanh toán mô phỏng",online,() -> {method(true); dialog.dismiss();});
-            dialog.show();
-        });
-        method(online);
+        paymentRow.setClickable(false);
+        paymentRow.setFocusable(false);
+        method(false);
         place.setOnClickListener(v -> {
             if (bill == null) preview();
             else if (bill.address == null) chooseAddress();
@@ -95,7 +91,6 @@ public class CheckoutActivity extends AppCompatActivity {
         busy = value;
         place.setEnabled(!value);
         addressRow.setEnabled(!value);
-        paymentRow.setEnabled(!value);
         if (value) place.setText("Đang xử lý…");
     }
 
