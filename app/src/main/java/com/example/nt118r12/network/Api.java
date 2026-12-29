@@ -264,6 +264,70 @@ public interface Api {
         public int sent;
     }
 
+    class ChatPartner {
+        public long id;
+        public String name, avatarUrl;
+        public boolean isShop;
+    }
+
+    class ChatMessage {
+        public long id, senderId, receiverId;
+        public Long productId;
+        public String productName, content, createdAt, readAt;
+        public boolean mine;
+    }
+
+    class Conversation {
+        public long partnerId, lastMessageId, lastSenderId;
+        public Long productId;
+        public String partnerName, partnerAvatar, lastMessage, lastMessageAt, productName;
+        public boolean partnerIsShop;
+        public int unreadCount;
+    }
+
+    class ChatThread {
+        public ChatPartner partner;
+        public Product product;
+        public boolean hasMore;
+        public List<ChatMessage> items;
+    }
+
+    class UnreadCount {
+        public int unread;
+    }
+
+    class PendingMessage {
+        public long id, senderId;
+        public Long productId;
+        public String senderName, senderAvatar, productName, content, createdAt;
+    }
+
+    class PendingMessages {
+        public long latestId;
+        public boolean hasMore;
+        public List<PendingMessage> items;
+    }
+
+    @POST("messages")
+    Call<ChatMessage> sendMessage(@Body Map<String,Object> data);
+
+    @GET("messages/conversations")
+    Call<List<Conversation>> conversations();
+
+    @GET("messages/with/{userId}")
+    Call<ChatThread> chatThread(@Path("userId") long userId, @Query("before") Long before,
+                                @Query("after") Long after, @Query("limit") Integer limit,
+                                @Query("productId") Long productId);
+
+    @GET("messages/unread-count")
+    Call<UnreadCount> unreadMessages();
+
+    @GET("messages/pending")
+    Call<PendingMessages> pendingMessages(@Query("after") long after);
+
+    @GET("messages/{id}")
+    Call<ChatMessage> message(@Path("id") long id);
+
     @PUT("order-items/{id}/review")
     Call<CartItem> review(@Path("id") long id,@Body Map<String,Object> data);
 

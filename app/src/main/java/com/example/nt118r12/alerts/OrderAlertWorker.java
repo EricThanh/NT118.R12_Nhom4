@@ -26,11 +26,16 @@ public class OrderAlertWorker extends Worker {
         if (token.isEmpty() || alerts.isForeground() || !alerts.enabled()) return Result.success();
         try {
             Response<Api.PendingNotices> response = alerts.pending(token).execute();
-            Api.PendingNotices data = response.body();
-            if (response.isSuccessful() && data != null) {
+            Api.PendingNotices notices = response.isSuccessful() ? response.body() : null;
+            Response<Api.PendingMessages> chatRes = alerts.pendingMessages(token).execute();
+            Api.PendingMessages chats = chatRes.isSuccessful() ? chatRes.body() : null;
+            if (notices != null || chats != null) {
                 CountDownLatch done = new CountDownLatch(1);
                 new Handler(Looper.getMainLooper()).post(() -> {
-                    if (!isStopped()) alerts.deliver(token, data);
+                    if (!isStopped()) {
+                        if (notices != null) alerts.deliver(token, notices);
+                        if (chats != null) alerts.deliverMessages(token, chats);
+                    }
                     done.countDown();
                 });
                 done.await(5, TimeUnit.SECONDS);

@@ -107,14 +107,16 @@ function fixture(t) {
   return { db, file }
 }
 
-test('Tạo đúng 10 bảng, giữ dữ liệu qua lần mở tiếp theo', t => {
+test('Tạo đúng 11 bảng (có bảng Messages), nâng schema v1 lên v2 giữ nguyên dữ liệu', t => {
   const { db, file } = fixture(t)
-  assert.equal(db.pragma('user_version', { simple: true }), 1)
+  assert.equal(db.pragma('user_version', { simple: true }), 2)
   assert.equal(db.pragma('foreign_keys', { simple: true }), 1)
   assert.deepEqual(db.pragma('foreign_key_check'), [])
-  assert.equal(db.prepare("SELECT count(*) n FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'").get().n, 10)
+  assert.equal(db.prepare("SELECT count(*) n FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'").get().n, 11)
   assert.equal(db.pragma('table_info(Orders)').length, 10)
+  assert.equal(db.pragma('table_info(Messages)').length, 7)
   assert.equal(db.prepare('SELECT count(DISTINCT status) n FROM Orders').get().n, 5)
+  assert.equal(db.prepare('SELECT count(*) n FROM Messages').get().n, 4)
   assert.equal(db.prepare("SELECT unaccent('Áo sơ mi ĐỎ') s").get().s, 'ao so mi do')
   const hash = db.prepare('SELECT passwordHash FROM Users WHERE email=?').get('BUYER@test.com').passwordHash
   assert.ok(bcrypt.compareSync('123456', hash))
@@ -122,7 +124,26 @@ test('Tạo đúng 10 bảng, giữ dữ liệu qua lần mở tiếp theo', t =
   const reopened = open(file)
   assert.equal(reopened.prepare('SELECT count(*) n FROM Products').get().n, 24)
   assert.equal(reopened.prepare('SELECT count(*) n FROM Users').get().n, 3)
+  assert.equal(reopened.prepare('SELECT count(*) n FROM Messages').get().n, 4)
   reopened.close()
+
+  const v1Dir = fs.mkdtempSync(path.join(__dirname, 'data', 'test-v1-'))
+  const v1File = path.join(v1Dir, 'v1.sqlite')
+  t.after(() => fs.rmSync(v1Dir, { recursive: true, force: true }))
+  const Database = require('better-sqlite3')
+  const raw = new Database(v1File)
+  raw.pragma('foreign_keys = ON')
+  raw.exec(fs.readFileSync(path.join(__dirname, '001.sql'), 'utf8'))
+  raw.pragma('user_version = 1')
+  require('./seed')(raw)
+  raw.prepare("INSERT INTO Users(fullName,email,passwordHash,createdAt) VALUES('Giữ nguyên','keep@test.com','h','2026-01-01T00:00:00.000Z')").run()
+  raw.close()
+  const upgraded = open(v1File)
+  assert.equal(upgraded.pragma('user_version', { simple: true }), 2)
+  assert.equal(upgraded.prepare('SELECT count(*) n FROM Users').get().n, 4)
+  assert.equal(upgraded.prepare('SELECT count(*) n FROM Orders').get().n, 5)
+  assert.equal(upgraded.prepare('SELECT count(*) n FROM Messages').get().n, 4)
+  upgraded.close()
 })
 
 test('Kiểm tra ràng buộc và bảo vệ lịch sử đơn', t => {
@@ -161,7 +182,7 @@ test('Máy chủ trả JSON cho kiểm tra sức khỏe và lỗi', async t => {
   const base = 'http://127.0.0.1:' + server.address().port
   const health = await fetch(base + '/health')
   assert.equal(health.status, 200)
-  assert.deepEqual(await health.json(), {status:'ok',schemaVersion:1})
+  assert.deepEqual(await health.json(), {status:'ok',schemaVersion:2})
   assert.equal((await fetch(base + '/missing')).status, 404)
   assert.equal((await fetch(base + '/health', {method:'POST'})).status, 405)
   assert.equal((await fetch(base + '/health', {method:'POST',headers:{'Content-Type':'application/json'},body:'{'})).status, 400)
@@ -681,4 +702,121 @@ test('Ảnh mẫu chỉ gắn cho sản phẩm chưa có ảnh, từ chối đư
   assert.throws(() => attachImages(db, { 'Quần jean xanh': 'http://img.example/jean.jpg' }), /HTTPS/)
   assert.throws(() => attachImages(db, { 'Quần jean xanh': 'file:///C:/jean.jpg' }), /HTTPS/)
   assert.equal(image('Quần jean xanh'), null)
+})
+
+test('Chat: gửi tin, quyền xem, cấm tự nhắn hoặc hai người mua nhắn nhau, đếm và đánh dấu đã đọc', async t => {
+  const { db, call, buyer, seller, other } = await selling(t)
+  const buyer2 = (await call('POST', '/auth/register', 201, null, {
+    email: 'buyer2@test.com', password: '123456', fullName: 'Phạm Hoàng'
+  })).token
+
+  await call('GET', '/messages/conversations', 401)
+  await call('GET', '/messages/unread-count', 401)
+  await call('POST', '/messages', 401, null, { receiverId: 2, content: 'Xin chào' })
+
+  assert.throws(() => db.prepare("INSERT INTO Messages(senderId,receiverId,content,createdAt) VALUES(1,1,'a','2026-01-01T00:00:00.000Z')").run(),
+    e => e.code.startsWith('SQLITE_CONSTRAINT'))
+  assert.throws(() => db.prepare("INSERT INTO Messages(senderId,receiverId,content,createdAt) VALUES(1,4,'a','2026-01-01T00:00:00.000Z')").run(),
+    /cửa hàng/)
+
+  await call('POST', '/messages', 400, buyer, { receiverId: 1, content: 'Tự nhắn' })
+  await call('POST', '/messages', 400, seller, { receiverId: 2, content: 'Tự nhắn' })
+  await call('GET', '/messages/with/1', 400, buyer)
+  await call('POST', '/messages', 403, buyer2, { receiverId: 1, content: 'Người mua nhắn người mua' })
+  await call('GET', '/messages/with/1', 403, buyer2)
+  await call('POST', '/messages', 404, buyer, { receiverId: 9999, content: 'Không tồn tại' })
+  await call('POST', '/messages', 404, buyer, { receiverId: 2, productId: 9999, content: 'Sản phẩm lạ' })
+  await call('POST', '/messages', 400, buyer, { receiverId: 2, content: '   ' })
+  await call('POST', '/messages', 400, buyer, { receiverId: 2, content: 'x'.repeat(1001) })
+
+  assert.equal((await call('GET', '/messages/unread-count', 200, buyer)).unread, 1)
+  assert.equal((await call('GET', '/messages/unread-count', 200, seller)).unread, 0)
+
+  const pendingBefore = await call('GET', '/messages/pending', 200, buyer)
+  assert.equal(pendingBefore.items.length, 1)
+  assert.equal(pendingBefore.items[0].senderName, 'Giày Việt')
+  assert.equal((await call('GET', '/messages/unread-count', 200, buyer)).unread, 1)
+
+  const seededId = pendingBefore.items[0].id
+  await call('GET', '/messages/' + seededId, 200, buyer)
+  await call('GET', '/messages/' + seededId, 200, seller)
+  assert.match((await call('GET', '/messages/' + seededId, 403, other)).message, /quyền/)
+  assert.match((await call('GET', '/messages/' + seededId, 403, buyer2)).message, /quyền/)
+  assert.deepEqual(await call('GET', '/messages/conversations', 200, other), [])
+  assert.equal((await call('GET', '/messages/with/1', 200, other)).items.length, 0)
+
+  const opened = await call('GET', '/messages/with/2', 200, buyer)
+  assert.equal(opened.partner.name, 'Giày Việt')
+  assert.equal(opened.partner.isShop, true)
+  assert.equal(opened.items.length, 4)
+  assert.ok(opened.items.every(m => m.readAt !== null || m.mine))
+  assert.equal((await call('GET', '/messages/unread-count', 200, buyer)).unread, 0)
+  assert.equal((await call('GET', '/messages/pending', 200, buyer)).items.length, 0)
+
+  const sent = await call('POST', '/messages', 201, buyer, {
+    receiverId: 2, productId: 1, content: 'Cho mình đặt thêm 1 đôi nhé!'
+  })
+  assert.equal(sent.mine, true)
+  assert.equal(sent.productId, 1)
+  assert.equal((await call('GET', '/messages/unread-count', 200, seller)).unread, 1)
+
+  const sellerPending = await call('GET', '/messages/pending?after=0', 200, seller)
+  assert.equal(sellerPending.items.length, 1)
+  assert.equal(sellerPending.items[0].senderName, 'Nguyễn Minh Anh')
+
+  const sellerConvos = await call('GET', '/messages/conversations', 200, seller)
+  assert.equal(sellerConvos.length, 1)
+  assert.equal(sellerConvos[0].partnerName, 'Nguyễn Minh Anh')
+  assert.equal(sellerConvos[0].unreadCount, 1)
+
+  const sellerOpened = await call('GET', '/messages/with/1', 200, seller)
+  assert.equal(sellerOpened.partner.name, 'Nguyễn Minh Anh')
+  assert.equal(sellerOpened.partner.isShop, false)
+  assert.equal((await call('GET', '/messages/unread-count', 200, seller)).unread, 0)
+})
+
+test('Chat: danh sách hội thoại không tạo trùng, sắp xếp mới nhất và phân trang tin cũ / tin mới', async t => {
+  const { call, buyer, seller, other } = await selling(t)
+
+  await call('POST', '/messages', 201, buyer, { receiverId: 3, productId: 12, content: 'Áo sơ mi trắng còn cỡ M không shop?' })
+  let convos = await call('GET', '/messages/conversations', 200, buyer)
+  assert.equal(convos.length, 2)
+  assert.deepEqual(convos.map(c => c.partnerName), ['Tủ đồ Thu', 'Giày Việt'])
+
+  for (let i = 1; i <= 5; i++) {
+    const fromBuyer = i % 2 === 1
+    await call('POST', '/messages', 201, fromBuyer ? buyer : seller, {
+      receiverId: fromBuyer ? 2 : 1,
+      content: 'Tin nối tiếp ' + i
+    })
+  }
+
+  convos = await call('GET', '/messages/conversations', 200, buyer)
+  assert.equal(convos.length, 2)
+  assert.deepEqual(convos.map(c => c.partnerName), ['Giày Việt', 'Tủ đồ Thu'])
+  assert.equal(convos[0].lastMessage, 'Tin nối tiếp 5')
+
+  const pageLatest = await call('GET', '/messages/with/2?limit=3', 200, buyer)
+  assert.equal(pageLatest.items.length, 3)
+  assert.equal(pageLatest.hasMore, true)
+  assert.deepEqual(pageLatest.items.map(m => m.content), ['Tin nối tiếp 3', 'Tin nối tiếp 4', 'Tin nối tiếp 5'])
+
+  const pageOlder = await call('GET', '/messages/with/2?limit=3&before=' + pageLatest.items[0].id, 200, buyer)
+  assert.equal(pageOlder.items.length, 3)
+  assert.equal(pageOlder.hasMore, true)
+  assert.ok(pageOlder.items.at(-1).id < pageLatest.items[0].id)
+
+  const pageOldest = await call('GET', '/messages/with/2?limit=5&before=' + pageOlder.items[0].id, 200, buyer)
+  assert.equal(pageOldest.items.length, 3)
+  assert.equal(pageOldest.hasMore, false)
+
+  const lastId = pageLatest.items.at(-1).id
+  assert.equal((await call('GET', '/messages/with/2?after=' + lastId, 200, buyer)).items.length, 0)
+  const reply = await call('POST', '/messages', 201, other, { receiverId: 1, content: 'Áo còn hàng bạn nhé!' })
+  const fast = await call('GET', '/messages/with/3?after=' + (reply.id - 1), 200, buyer)
+  assert.deepEqual(fast.items.map(m => m.id), [reply.id])
+
+  await call('GET', '/messages/with/2?before=1&after=1', 400, buyer)
+  await call('GET', '/messages/with/2?limit=0', 400, buyer)
+  await call('GET', '/messages/with/2?limit=51', 400, buyer)
 })

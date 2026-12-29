@@ -79,11 +79,8 @@ public class OrderDetailsActivity extends SellerScreen {
                 (o.code==null ? "" : "\n"+o.code+" · Giảm "+MoneyUtil.vnd(o.discount)));
         RecyclerView list = findViewById(R.id.rv_order_items);
         list.setAdapter(new OrderItemAdapter(o.items));
-        findViewById(R.id.btn_message_buyer).setOnClickListener(v -> {
-            AccountDialog form = dialog("Thông tin người mua");
-            form.note(o.buyerName+"\nNgười nhận: "+o.recipientName+" · "+o.recipientPhone);
-            form.show();
-        });
+        findViewById(R.id.btn_message_buyer).setOnClickListener(v -> startActivity(
+                com.example.nt118r12.ChatActivity.intent(this,o.buyerId,o.buyerName,0,null)));
         reject.setEnabled(o.canCancel);
         reject.setVisibility(o.canCancel ? View.VISIBLE : View.GONE);
         reject.setText("PENDING".equals(o.status) ? "Từ chối" : "Hủy đơn");

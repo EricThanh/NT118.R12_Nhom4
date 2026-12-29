@@ -27,7 +27,24 @@ const catalog = [
   ['Phụ kiện', 'Mũ lưỡi trai', 160000]
 ]
 
-module.exports = function seed(db) {
+function seedMessages(db) {
+  if (!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='Messages'").get()) return
+  if (db.prepare('SELECT 1 FROM Messages LIMIT 1').get()) return
+  const buyer = db.prepare('SELECT id FROM Users WHERE email=?').get('buyer@test.com')
+  const seller = db.prepare('SELECT id,shopName FROM Users WHERE email=?').get('seller1@test.com')
+  if (!buyer || !seller || !seller.shopName) return
+  const product = db.prepare('SELECT id FROM Products WHERE sellerId=? ORDER BY id LIMIT 1').get(seller.id)
+  const pid = product ? product.id : null
+  const base = Date.now() - 3600000
+  const stamp = minutes => new Date(base + minutes * 60000).toISOString()
+  const add = db.prepare('INSERT INTO Messages(senderId,receiverId,productId,content,createdAt,readAt) VALUES(?,?,?,?,?,?)')
+  add.run(buyer.id, seller.id, pid, 'Chào shop, mẫu giày này cỡ 39 còn hàng không ạ?', stamp(0), stamp(2))
+  add.run(seller.id, buyer.id, pid, 'Chào bạn, cỡ 39 shop đang sẵn hàng nhé!', stamp(3), stamp(5))
+  add.run(buyer.id, seller.id, pid, 'Shop giao về Quận 1 khoảng bao lâu nhận được vậy ạ?', stamp(6), stamp(8))
+  add.run(seller.id, buyer.id, pid, 'Nội thành TP.HCM shop giao trong 1-2 ngày bạn nhé.', stamp(10), null)
+}
+
+function seed(db) {
   if (db.prepare('SELECT 1 FROM Users LIMIT 1').get()) return
   const now = Date.now()
   const day = offset => new Date(now + offset * 86400000).toISOString()
@@ -74,4 +91,8 @@ module.exports = function seed(db) {
     insert('INSERT INTO Notifications(userId,senderSellerId,type,title,content,orderId,createdAt) VALUES(?,?,?,?,?,?,?)',
       buyer, p.seller, 'ORDER_STATUS', title, p.name, id, done ? day(-2) : created)
   })
+  seedMessages(db)
 }
+
+seed.seedMessages = seedMessages
+module.exports = seed

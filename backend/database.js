@@ -23,12 +23,17 @@ function openDatabase(file) {
       value == null ? null : String(value).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/đ/g, 'd'))
     db.transaction(() => {
       const version = db.pragma('user_version', { simple: true })
-      if (version > 1) throw new Error('Phiên bản dữ liệu mới hơn máy chủ')
-      if (!version) {
+      if (version > 2) throw new Error('Phiên bản dữ liệu mới hơn máy chủ')
+      if (version < 1) {
         db.exec(fs.readFileSync(path.join(__dirname, '001.sql'), 'utf8'))
         db.pragma('user_version = 1')
       }
+      if (version < 2) {
+        db.exec(fs.readFileSync(path.join(__dirname, '002.sql'), 'utf8'))
+        db.pragma('user_version = 2')
+      }
       seed(db)
+      seed.seedMessages(db)
       attachImages(db)
     }).immediate()
     return db

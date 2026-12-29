@@ -100,4 +100,5 @@ module.exports = function accounts(app, db) {
   require('./purchases')(app, db, authorize)
   require('./seller')(app, db, authorize)
   require('./feedback')(app, db, authorize)
+  require('./messages')(app, db, authorize)
 }

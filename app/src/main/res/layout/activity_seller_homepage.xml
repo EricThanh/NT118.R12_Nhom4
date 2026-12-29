@@ -57,6 +57,38 @@
                     android:textColor="@color/seller_ink"
                     android:textSize="19sp" />
 
+                <FrameLayout
+                    android:id="@+id/btn_seller_messages"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/seller_bg_bell"
+                    android:contentDescription="Tin nhắn">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chat"
+                        app:tint="@color/text_primary" />
+
+                    <TextView
+                        android:id="@+id/tv_seller_chat_badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="22dp"
+                        android:layout_gravity="top|end"
+                        android:background="@drawable/bg_chat_unread_badge"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:minWidth="22dp"
+                        android:paddingHorizontal="5dp"
+                        android:textColor="@color/white"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+                </FrameLayout>
+
                 <ImageView
                     android:id="@+id/btn_notification"
                     android:layout_width="52dp"

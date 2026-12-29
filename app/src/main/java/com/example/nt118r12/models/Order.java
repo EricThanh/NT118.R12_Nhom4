@@ -6,7 +6,7 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 public class Order {
-    public long id, sellerId, totalAmount, discount;
+    public long id, buyerId, sellerId, totalAmount, discount;
     public String createdAt, completedAt, paymentMethod, status, shopName, code;
     public String recipientName, recipientPhone, addressText;
     public boolean paid, canCancel;
@@ -40,6 +40,20 @@ public class Order {
         parser.setTimeZone(TimeZone.getTimeZone("UTC"));
         try {
             return new SimpleDateFormat("dd/MM/yyyy HH:mm",Locale.ROOT).format(parser.parse(utc));
+        } catch (java.text.ParseException e) {
+            return "";
+        }
+    }
+
+    public static String shortTime(String utc) {
+        if (utc == null) return "";
+        SimpleDateFormat parser = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",Locale.ROOT);
+        parser.setTimeZone(TimeZone.getTimeZone("UTC"));
+        try {
+            java.util.Date parsed = parser.parse(utc);
+            SimpleDateFormat dayFmt = new SimpleDateFormat("yyyyMMdd",Locale.ROOT);
+            boolean sameDay = dayFmt.format(parsed).equals(dayFmt.format(new java.util.Date()));
+            return new SimpleDateFormat(sameDay ? "HH:mm" : "dd/MM HH:mm",Locale.ROOT).format(parsed);
         } catch (java.text.ParseException e) {
             return "";
         }

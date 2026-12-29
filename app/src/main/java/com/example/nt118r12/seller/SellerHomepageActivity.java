@@ -17,8 +17,9 @@ import com.example.nt118r12.network.Api;
 
 public class SellerHomepageActivity extends SellerScreen {
     private ViewGroup panel;
-    private TextView name;
+    private TextView name, chatBadge;
     private com.example.nt118r12.NotificationCenter inbox;
+    private retrofit2.Call<Api.UnreadCount> chatUnreadCall;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -39,13 +40,43 @@ public class SellerHomepageActivity extends SellerScreen {
                 startActivity(new Intent(this,AddProductActivity.class)));
         findViewById(R.id.btn_home_view_orders).setOnClickListener(v ->
                 startActivity(new Intent(this,SellerOrdersActivity.class)));
+        chatBadge = findViewById(R.id.tv_seller_chat_badge);
+        findViewById(R.id.btn_seller_messages).setOnClickListener(v ->
+                startActivity(new Intent(this, com.example.nt118r12.ConversationsActivity.class)));
         inbox = new com.example.nt118r12.NotificationCenter(findViewById(R.id.btn_notification),this,true);
         text(group(panel,1),1).setOnClickListener(v -> startActivity(new Intent(this,SellerDashboardActivity.class)));
     }
 
     void load() {
         inbox.refresh();
+        refreshChatBadge();
         fetch(api.dashboard(0),name,this::render);
+    }
+
+    private void refreshChatBadge() {
+        if (chatUnreadCall != null) chatUnreadCall.cancel();
+        retrofit2.Call<Api.UnreadCount> call = api.unreadMessages();
+        chatUnreadCall = call;
+        call.enqueue(new retrofit2.Callback<Api.UnreadCount>() {
+            @Override
+            public void onResponse(retrofit2.Call<Api.UnreadCount> c, retrofit2.Response<Api.UnreadCount> response) {
+                if (chatUnreadCall == call) chatUnreadCall = null;
+                Api.UnreadCount body = response.body();
+                if (!c.isCanceled() && response.isSuccessful() && body != null && !isFinishing() && !isDestroyed()) {
+                    if (body.unread > 0) {
+                        chatBadge.setVisibility(View.VISIBLE);
+                        chatBadge.setText(body.unread > 99 ? "99+" : String.valueOf(body.unread));
+                    } else {
+                        chatBadge.setVisibility(View.GONE);
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(retrofit2.Call<Api.UnreadCount> c, Throwable t) {
+                if (chatUnreadCall == call) chatUnreadCall = null;
+            }
+        });
     }
 
     private void render(Api.Dashboard data) {

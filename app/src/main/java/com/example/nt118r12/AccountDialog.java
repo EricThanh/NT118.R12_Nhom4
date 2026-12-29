@@ -103,6 +103,35 @@ public final class AccountDialog {
         add(button);
     }
 
+    public void actionWithIcon(String label, int iconRes, Runnable task) {
+        Context ctx = panel.getContext();
+        AppCompatButton button = new AppCompatButton(ctx);
+        button.setStateListAnimator(null);
+        button.setElevation(0);
+        button.setAllCaps(false);
+        button.setTextSize(15);
+        button.setBackgroundResource(R.drawable.bg_btn_outline_primary);
+        int color = ContextCompat.getColor(ctx, R.color.text_primary);
+        button.setTextColor(color);
+        android.graphics.drawable.Drawable raw = ContextCompat.getDrawable(ctx, iconRes);
+        if (raw != null) {
+            android.graphics.drawable.Drawable icon = androidx.core.graphics.drawable.DrawableCompat.wrap(raw.mutate());
+            int size = Math.round(ctx.getResources().getDisplayMetrics().density * 20);
+            icon.setBounds(0, 0, size, size);
+            androidx.core.graphics.drawable.DrawableCompat.setTint(icon, color);
+            int align = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q
+                    ? android.text.style.DynamicDrawableSpan.ALIGN_CENTER
+                    : android.text.style.DynamicDrawableSpan.ALIGN_BOTTOM;
+            android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder("  " + label);
+            sb.setSpan(new android.text.style.ImageSpan(icon, align), 0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            button.setText(sb);
+        } else {
+            button.setText(label);
+        }
+        button.setOnClickListener(v -> task.run());
+        add(button);
+    }
+
     public <T> void submit(String label, Function<Map<String,String>, Call<T>> request, Consumer<T> done) {
         action(label, true, () -> {});
         TextView button = (TextView) panel.getChildAt(panel.getChildCount() - 1);

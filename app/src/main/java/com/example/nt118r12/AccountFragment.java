@@ -30,23 +30,59 @@ public class AccountFragment extends Fragment {
                 startActivity(new Intent(getActivity(), CustomerOrdersActivity.class)));
         view.findViewById(R.id.menu_address).setOnClickListener(v ->
                 startActivity(new Intent(getActivity(), DeliveryAddressActivity.class)));
+        view.findViewById(R.id.menu_messages).setOnClickListener(v ->
+                startActivity(new Intent(getActivity(), ConversationsActivity.class)));
 
         return view;
     }
 
     private Api.User user;
     private NotificationCenter inbox;
+    private retrofit2.Call<Api.UnreadCount> messageCountCall;
 
     @Override
     public void onResume() {
         super.onResume();
         if (inbox!=null) inbox.refresh();
+        refreshMessageCount();
     }
 
     @Override
     public void onDestroyView() {
+        if (messageCountCall != null) {
+            messageCountCall.cancel();
+            messageCountCall = null;
+        }
         inbox = null;
         super.onDestroyView();
+    }
+
+    private void refreshMessageCount() {
+        View view = getView();
+        if (view == null) return;
+        TextView menuMessages = view.findViewById(R.id.menu_messages);
+        if (menuMessages == null) return;
+        if (messageCountCall != null) messageCountCall.cancel();
+        retrofit2.Call<Api.UnreadCount> call = Network.get(requireContext()).api.unreadMessages();
+        messageCountCall = call;
+        call.enqueue(new retrofit2.Callback<Api.UnreadCount>() {
+            @Override
+            public void onResponse(@NonNull retrofit2.Call<Api.UnreadCount> c,
+                                   @NonNull retrofit2.Response<Api.UnreadCount> response) {
+                if (messageCountCall == call) messageCountCall = null;
+                Api.UnreadCount body = response.body();
+                if (!c.isCanceled() && response.isSuccessful() && body != null && getView() == view) {
+                    menuMessages.setText(body.unread > 0
+                            ? "Tin nhắn (" + body.unread + " chưa đọc)"
+                            : "Tin nhắn");
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull retrofit2.Call<Api.UnreadCount> c, @NonNull Throwable t) {
+                if (messageCountCall == call) messageCountCall = null;
+            }
+        });
     }
 
     @Override

@@ -194,6 +194,11 @@ public class ProductDetailActivity extends AppCompatActivity {
                         android.widget.Toast.makeText(this,shop.following ? "Đã theo dõi cửa hàng" : "Đã bỏ theo dõi",
                                 android.widget.Toast.LENGTH_SHORT).show();
                     });
+            dialog.actionWithIcon("Nhắn tin cho cửa hàng", R.drawable.ic_chat, () -> {
+                dialog.dismiss();
+                startActivity(ChatActivity.intent(this, product.sellerId, shop.shopName,
+                        shop.shopLogoUrl, product.id, product.getName()));
+            });
         }
         dialog.note(product.similar.isEmpty() ? "Chưa có sản phẩm tương tự" : "Sản phẩm tương tự");
         for (Product other : product.similar) {

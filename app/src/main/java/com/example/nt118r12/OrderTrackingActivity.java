@@ -151,11 +151,8 @@ public class OrderTrackingActivity extends AppCompatActivity {
         text(products,2).setText(MoneyUtil.vnd(order.totalAmount));
         renderReviews(order);
         findViewById(R.id.btnContactSeller).setEnabled(true);
-        findViewById(R.id.btnContactSeller).setOnClickListener(v -> {
-            AccountDialog dialog = new AccountDialog(this,this,order.shopName);
-            dialog.note("Đơn #"+order.id+" · "+order.label()+"\nChưa có kênh liên hệ trực tiếp với cửa hàng.");
-            dialog.show();
-        });
+        findViewById(R.id.btnContactSeller).setOnClickListener(v -> startActivity(
+                ChatActivity.intent(this,order.sellerId,order.shopName,first.productId,first.name)));
         if ("COMPLETED".equals(order.status)) {
             pay.setText(order.items.stream().allMatch(i -> i.reviewed) ? "Sửa đánh giá" : "Đánh giá");
             pay.setEnabled(true);
