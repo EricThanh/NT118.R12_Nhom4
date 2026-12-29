@@ -134,42 +134,12 @@ public final class AccountDialog {
         for (int i = 0; i < panel.getChildCount(); i++) panel.getChildAt(i).setEnabled(true);
     }
 
-    public void dismiss() {
-        dialog.dismiss();
+    public void modal() {
+        dialog.setCancelable(false);
     }
 
-    public void rating(Integer previous, java.util.function.IntConsumer select) {
-        LinearLayout line = new LinearLayout(panel.getContext());
-        line.setOrientation(LinearLayout.HORIZONTAL);
-        for (int i=1;i<=5;i++) {
-            int stars = i;
-            AppCompatButton button = new AppCompatButton(panel.getContext());
-            button.setStateListAnimator(null);
-            button.setElevation(0);
-            button.setMinWidth(0);
-            button.setMinimumWidth(0);
-            button.setPadding(0,0,0,0);
-            button.setText(i+"★");
-            button.setContentDescription(i+" sao");
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0,-2,1);
-            if (i>1) params.setMarginStart(gap/3);
-            line.addView(button,params);
-            button.setOnClickListener(v -> {
-                if (!line.isEnabled()) return;
-                select.accept(stars);
-                for (int n=0;n<line.getChildCount();n++) {
-                    TextView b = (TextView)line.getChildAt(n);
-                    boolean chosen = n==stars-1;
-                    b.setSelected(chosen);
-                    b.setBackgroundResource(chosen ? R.drawable.bg_btn_primary : R.drawable.bg_btn_outline_primary);
-                    b.setTextColor(ContextCompat.getColor(panel.getContext(),chosen ? R.color.white : R.color.text_primary));
-                }
-            });
-            button.setBackgroundResource(R.drawable.bg_btn_outline_primary);
-            button.setTextColor(ContextCompat.getColor(panel.getContext(),R.color.text_primary));
-        }
-        add(line);
-        if (previous!=null && previous>=1 && previous<=5) line.getChildAt(previous-1).performClick();
+    public void dismiss() {
+        dialog.dismiss();
     }
 
     public void show() {
@@ -178,6 +148,10 @@ public final class AccountDialog {
 
     public void show(String close) {
         action(close, false, dialog::dismiss);
+        open();
+    }
+
+    public void open() {
         dialog.show();
         dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     }

@@ -29,7 +29,7 @@
 - Trang chủ hiển thị sản phẩm mới và tối đa ba sản phẩm trên banner. Chạm dấu chấm để đổi sản phẩm. Bốn ô lần lượt lọc theo nam, nữ, trẻ em và cửa hàng có mã còn hạn đang bật.
 - Nhập từ khóa rồi bấm tìm trên bàn phím hoặc Tất cả. Trong danh sách, thử “giay”, “ao so mi”, chọn nhóm hàng, cỡ và khoảng giá. Các cỡ được chọn kết hợp theo điều kiện khớp ít nhất một cỡ. Cuộn để xem thêm. Đặt lại xóa các bộ lọc, giữ từ khóa.
 - Vào Tất cả → Sắp xếp → Đã xem gần đây để xem lịch sử. Chọn Mới nhất để trở về danh sách thông thường. Phổ biến tính tổng số dòng VIEW và FAVORITE theo sản phẩm, mỗi tài khoản tối đa một dòng mỗi loại. Bán chạy dùng tổng số lượng trong đơn hoàn thành.
-- Trong chi tiết, chạm Xem thêm dưới mô tả để xem cửa hàng, theo dõi hoặc bỏ theo dõi và mở sản phẩm tương tự. Xem tất cả trong phần đánh giá hiển thị nội dung, cỡ, sao và thời điểm. Chỉ tính đơn đã hoàn thành.
+- Trong chi tiết, chạm Xem thêm dưới mô tả để xem cửa hàng, theo dõi hoặc bỏ theo dõi và mở sản phẩm tương tự. Phần đánh giá hiện ba lượt mới nhất, Xem tất cả mở danh sách đầy đủ có lọc theo sao. Chỉ tính đơn đã hoàn thành.
 - Chạm trái tim để lưu hoặc bỏ yêu thích. Trong danh sách yêu thích, giữ sản phẩm hoặc bấm dấu trừ khi số lượng còn một để bỏ. Nút Xóa tất cả có bước xác nhận. Số lượng trên thẻ chỉ là lựa chọn tạm. Chức năng giỏ hàng thuộc GĐ4.
 - API yêu cầu JWT. GET /categories trả 10 danh mục và cỡ. GET /products hỗ trợ q, categoryName, group, audience, sale=1, sellerId, minPrice, maxPrice, size (phân cách bằng dấu phẩy), sort (newest, popular, best, priceAsc, priceDesc), scope (history, favorites), page và limit (1–50). GET /products/:id ghi nhận lần xem và trả dữ liệu chi tiết.
 - PUT hoặc DELETE /favorites/:id để lưu hoặc bỏ yêu thích. DELETE /favorites xóa toàn bộ yêu thích của tài khoản đang đăng nhập. PUT hoặc DELETE /shops/:id/follow để theo dõi hoặc bỏ theo dõi.
@@ -55,6 +55,9 @@
 
 Chạy `.\test-all.bat` từ gốc dự án. Xem [danh sách kiểm tra](../CHECKLIST.md) để thử trên máy ảo.
 
-- PUT /order-items/:id/review nhận reviewRating từ 1 đến 5 và reviewText tối đa 1.000 ký tự cho dòng hàng đã hoàn thành của người mua.
+- PUT /order-items/:id/review nhận reviewRating từ 1 đến 5 và reviewText tối đa 500 ký tự (có thể để trống) cho dòng hàng đã hoàn thành của người mua. Gọi lại để sửa.
+- GET /products/:id/reviews?page=1&limit=10&rating=5 trả đánh giá mới nhất trước, tên rút gọn, sao trung bình, tổng số lượt và số lượt theo từng sao. rating là tùy chọn. GET /products/:id chỉ kèm ba đánh giá mới nhất.
+- GET /orders và GET /orders/:id trả thêm reviewed, reviewRating, reviewText cho từng dòng hàng.
+- GET /notifications/pending?after=0 trả tin đơn hàng chưa đọc có id lớn hơn after và latestId. Ứng dụng dùng để hiện thông báo hệ thống, không đánh dấu đã đọc.
 - GET /notifications?page=1&limit=15 và GET /notifications/unread-count chỉ trả dữ liệu của tài khoản đang đăng nhập. PATCH /notifications/:id/read và PATCH /notifications/read-all trả số chưa đọc mới.
 - POST /seller/promotions nhận title và content. Máy chủ tự chọn người đang theo dõi shop và trả số người nhận trong sent. Thông báo hiển thị trong ứng dụng khi mở lại hộp thư.

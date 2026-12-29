@@ -18,11 +18,12 @@ import java.util.function.Consumer;
 
 public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.Holder> {
     private List<Order> orders = new ArrayList<>();
-    private final Consumer<Order> details, action;
+    private final Consumer<Order> details, action, review;
 
-    public OrderAdapter(Consumer<Order> details,Consumer<Order> action) {
+    public OrderAdapter(Consumer<Order> details,Consumer<Order> action,Consumer<Order> review) {
         this.details = details;
         this.action = action;
+        this.review = review;
     }
 
     public void setOrders(List<Order> rows) {
@@ -60,6 +61,15 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.Holder> {
         button.setText(order.canPay() ? "Thanh toán" : again ? "Mua lại" : "Xem chi tiết");
         button.setBackgroundResource(primary ? R.drawable.bg_btn_primary : R.drawable.bg_btn_outline_primary);
         button.setTextColor(ContextCompat.getColor(button.getContext(),primary ? R.color.white : R.color.text_primary));
+        h.itemView.findViewById(R.id.rowReview).setVisibility(again ? View.VISIBLE : View.GONE);
+        if (again) {
+            long done = order.items.stream().filter(i -> i.reviewed).count();
+            int total = order.items.size();
+            h.text(R.id.tvReviewState).setText(done==0 ? "Chưa đánh giá" : total==1 ? "Đã đánh giá "+first.reviewRating+" ★"
+                    : "Đã đánh giá "+done+"/"+total+" sản phẩm");
+            h.text(R.id.btnReview).setText(done==total ? "Sửa đánh giá" : "Đánh giá");
+            h.itemView.findViewById(R.id.btnReview).setOnClickListener(v -> review.accept(order));
+        }
         h.itemView.setOnClickListener(v -> details.accept(order));
         button.setOnClickListener(v -> action.accept(order));
     }

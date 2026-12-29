@@ -488,7 +488,7 @@ test('Đánh giá đúng người, đúng dòng và chỉ sau hoàn thành, sử
   await request(path,review,404,'PUT',other)
   for(const value of [null,0,6,1.5,'4',true]) await request(path,{reviewRating:value},400,'PUT')
   await request(path,{...review,userId:2},400,'PUT')
-  await request(path,{...review,reviewText:'a'.repeat(1001)},400,'PUT')
+  await request(path,{...review,reviewText:'a'.repeat(501)},400,'PUT')
   const saved = await request(path,review,200,'PUT')
   assert.equal(new Date(saved.reviewedAt).toISOString(),saved.reviewedAt)
   const result = await get('/orders/'+order.id)
@@ -501,6 +501,115 @@ test('Đánh giá đúng người, đúng dòng và chỉ sau hoàn thành, sử
   assert.deepEqual([changed.rating,changed.reviewCount,changed.sold],[5,2,4])
   assert.ok(changed.reviews.some(r=>r.reviewText==='Đã cập nhật' && r.size==='38'))
   await request('/order-items/4/review',review,409,'PUT')
+})
+
+async function delivered(context,productId=1,size='38') {
+  const {add,request,change} = context
+  const rows = await add(productId,size)
+  const [order] = await request('/orders',{cartItemIds:[rows.at(-1).id],addressId:1,paymentMethod:'COD'},201)
+  for (const status of ['CONFIRMED','SHIPPING','COMPLETED']) await change(order.id,status)
+  return order
+}
+
+test('Quyền đánh giá: cần đăng nhập, đúng người mua, đúng dòng hàng, chỉ đơn đã giao',async t=>{
+  const context = await selling(t)
+  const {db,call,buyer,seller,other,request,get} = context
+  const order = await delivered(context)
+  const path = '/order-items/'+order.items[0].id+'/review'
+  const review = {reviewRating:4,reviewText:'Tốt'}
+  await call('PUT',path,401,null,review)
+  assert.match((await call('PUT',path,404,seller,review)).message,/đơn của bạn/)
+  await call('PUT',path,404,other,review)
+  await request('/order-items/999999/review',review,404,'PUT')
+  await request('/order-items/abc/review',review,400,'PUT')
+  for (const id of [2,3,4,5]) assert.match((await request('/order-items/'+id+'/review',review,409,'PUT')).message,/đã giao/)
+  await request(path,{reviewText:'Thiếu sao'},400,'PUT')
+  assert.equal(db.prepare('SELECT count(*) n FROM OrderItems WHERE reviewRating IS NOT NULL').get().n,1)
+  assert.equal((await get('/orders/'+order.id)).items[0].reviewed,false)
+  await call('PUT',path,200,buyer,review)
+  const line = (await get('/orders/'+order.id)).items[0]
+  assert.deepEqual([line.reviewed,line.reviewRating,line.reviewText],[true,4,'Tốt'])
+  const listed = (await get('/orders')).find(o=>o.id===order.id)
+  assert.equal(listed.items[0].reviewed,true)
+})
+
+test('Sửa đánh giá thay nội dung cũ, nội dung trống hoặc nhiều dòng, tối đa 500 ký tự',async t=>{
+  const context = await selling(t)
+  const {db,request,get} = context
+  const order = await delivered(context)
+  const path = '/order-items/'+order.items[0].id+'/review'
+  const send = (body,status=200) => request(path,body,status,'PUT')
+  const first = await send({reviewRating:2,reviewText:'Hơi chật\r\nĐế cứng'})
+  assert.equal(first.reviewText,'Hơi chật\nĐế cứng')
+  assert.equal((await send({reviewRating:5,reviewText:'a'.repeat(500)})).reviewText.length,500)
+  assert.match((await send({reviewRating:1,reviewText:'a'.repeat(501)},400)).message,/500/)
+  await send({reviewRating:1,reviewText:5},400)
+  assert.equal((await get('/orders/'+order.id)).items[0].reviewRating,5)
+  assert.equal((await send({reviewRating:3,reviewText:'   '})).reviewText,null)
+  assert.equal((await send({reviewRating:3})).reviewText,null)
+  const page = await get('/products/1/reviews')
+  assert.deepEqual([page.reviewCount,page.items.length,page.items[0].reviewRating],[2,2,3])
+  assert.ok(db.prepare('SELECT reviewedAt FROM OrderItems WHERE id=?').get(order.items[0].id).reviewedAt>=first.reviewedAt)
+})
+
+test('Sao trung bình, số lượt theo sao, lọc sao, tên rút gọn và phân trang đánh giá',async t=>{
+  const context = await selling(t)
+  const {db,call,request,get} = context
+  const ids = []
+  for (const size of ['36','37','38','40']) ids.push((await delivered(context,1,size)).items[0].id)
+  const ratings = [5,4,4,1]
+  for (let i=0;i<4;i++) {
+    await request('/order-items/'+ids[i]+'/review',{reviewRating:ratings[i],reviewText:'Lượt '+i},200,'PUT')
+    db.prepare('UPDATE OrderItems SET reviewedAt=? WHERE id=?').run(new Date(Date.now()+i*1000).toISOString(),ids[i])
+  }
+  await call('GET','/products/1/reviews',401)
+  const all = await get('/products/1/reviews')
+  assert.deepEqual([all.rating,all.reviewCount,all.total,all.hasMore],[3.8,5,5,false])
+  assert.deepEqual(all.counts,[1,0,0,2,2])
+  assert.deepEqual(all.items.slice(0,4).map(r=>r.id),[...ids].reverse())
+  assert.ok(all.items.every(r=>r.fullName==='Nguyễn M***'))
+  const pages = []
+  for (const page of [1,2,3]) pages.push(await get('/products/1/reviews?limit=2&page='+page))
+  assert.deepEqual(pages.map(p=>p.items.length),[2,2,1])
+  assert.deepEqual(pages.map(p=>p.hasMore),[true,true,false])
+  assert.deepEqual(pages.flatMap(p=>p.items.map(r=>r.id)),all.items.map(r=>r.id))
+  const four = await get('/products/1/reviews?rating=4&limit=1')
+  assert.deepEqual([four.total,four.reviewCount,four.rating,four.hasMore,four.items[0].reviewRating],[2,5,3.8,true,4])
+  assert.equal((await get('/products/1/reviews?rating=3')).items.length,0)
+  const detail = await get('/products/1')
+  assert.deepEqual([detail.rating,detail.reviewCount,detail.reviews.length],[3.8,5,3])
+  assert.equal(detail.reviews[0].fullName,'Nguyễn M***')
+  await request('/order-items/'+ids[3]+'/review',{reviewRating:5},200,'PUT')
+  assert.equal((await get('/products/1')).rating,4.6)
+  const none = await get('/products/2/reviews')
+  assert.deepEqual([none.rating,none.reviewCount,none.items.length],[null,0,0])
+  for (const query of ['rating=0','rating=6','page=0','limit=51','rating=a','sort=x'])
+    await request('/products/1/reviews?'+query,undefined,400,'GET')
+  await request('/products/11/reviews',undefined,404,'GET')
+})
+
+test('Thông báo chờ hiển thị: chỉ tin đơn hàng chưa đọc, đúng tài khoản, sau mốc đã hiện',async t=>{
+  const {call,buyer,seller,request,get,add,change,shop} = await selling(t)
+  await call('GET','/notifications/pending',401)
+  const start = await get('/notifications/pending')
+  assert.equal(start.items.length,5)
+  assert.equal(start.latestId,start.items.at(-1).id)
+  const [row] = await add(1,'40')
+  const [order] = await request('/orders',{cartItemIds:[row.id],addressId:1,paymentMethod:'COD'},201)
+  assert.equal((await get('/notifications/pending?after='+start.latestId)).items.length,0)
+  const shopBox = await call('GET','/notifications/pending',200,seller)
+  assert.deepEqual(shopBox.items.map(n=>[n.orderId,n.orderRole]),[[order.id,'seller']])
+  await change(order.id,'CONFIRMED')
+  await request('/shops/2/follow',undefined,200,'PUT')
+  await shop('/promotions',{title:'Ưu đãi',content:'Giảm giá'},201,'POST')
+  const next = await get('/notifications/pending?after='+start.latestId)
+  assert.deepEqual(next.items.map(n=>[n.orderId,n.orderRole]),[[order.id,'buyer']])
+  assert.ok(next.latestId>next.items[0].id)
+  assert.equal(next.items[0].readAt,null)
+  assert.equal((await get('/notifications/pending?after='+next.latestId)).items.length,0)
+  await call('PATCH','/notifications/'+next.items[0].id+'/read',200,buyer)
+  assert.equal((await get('/notifications/pending?after='+start.latestId)).items.length,0)
+  await request('/notifications/pending?after=-1',undefined,400,'GET')
 })
 
 test('Thông báo theo chủ tài khoản, phân trang, đọc một lần và đọc tất cả',async t=>{

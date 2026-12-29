@@ -1,16 +1,24 @@
 package com.example.nt118r12;
 
+import android.Manifest;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import com.example.nt118r12.alerts.OrderAlerts;
 import com.example.nt118r12.models.CartItem;
 import com.example.nt118r12.network.Network;
 import java.util.List;
@@ -21,6 +29,30 @@ import retrofit2.Response;
 public class MainActivity extends AppCompatActivity {
 
     private ImageView navHome, navWishlist, navCart, navAccount;
+    private final ActivityResultLauncher<String> permission =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                if (granted) OrderAlerts.get(this).start();
+            });
+
+    private void askNotifications() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || isFinishing() || isDestroyed()) return;
+        SharedPreferences prefs = getSharedPreferences("settings", Context.MODE_PRIVATE);
+        if (prefs.getBoolean("notifications_asked", false) || Network.get(this).session.token().isEmpty()
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;
+        AccountDialog box = new AccountDialog(this, this, "Nhận thông báo đơn hàng");
+        box.note("Cho phép ứng dụng báo trên thanh trạng thái và màn hình khóa khi đặt hàng thành công, khi đơn đổi trạng thái hoặc khi cửa hàng của bạn có đơn mới.");
+        box.action("Cho phép", true, () -> {
+            prefs.edit().putBoolean("notifications_asked", true).apply();
+            box.dismiss();
+            permission.launch(Manifest.permission.POST_NOTIFICATIONS);
+        });
+        box.action("Để sau", false, () -> {
+            prefs.edit().putBoolean("notifications_asked", true).apply();
+            box.dismiss();
+        });
+        box.modal();
+        box.open();
+    }
 
     @Override
     protected void onStart() {
@@ -71,6 +103,8 @@ public class MainActivity extends AppCompatActivity {
         navAccount.setOnClickListener(v -> switchFragment(new AccountFragment(), navAccount));
 
         getSupportFragmentManager().addOnBackStackChangedListener(this::syncBottomNav);
+
+        findViewById(android.R.id.content).post(this::askNotifications);
 
         if (handleTabIntent(getIntent())) {
             return;

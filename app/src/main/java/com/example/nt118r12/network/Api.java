@@ -246,12 +246,33 @@ public interface Api {
         public List<Notice> items;
     }
 
+    class PendingNotices {
+        public long latestId;
+        public boolean hasMore;
+        public List<Notice> items;
+    }
+
+    class ReviewPage {
+        public Double rating;
+        public int reviewCount, total, page;
+        public int[] counts;
+        public boolean hasMore;
+        public List<Product.Review> items;
+    }
+
     class Delivery {
         public int sent;
     }
 
     @PUT("order-items/{id}/review")
     Call<CartItem> review(@Path("id") long id,@Body Map<String,Object> data);
+
+    @GET("products/{id}/reviews")
+    Call<ReviewPage> reviews(@Path("id") long id, @Query("page") int page, @Query("limit") int limit,
+                             @Query("rating") Integer rating);
+
+    @GET("notifications/pending")
+    Call<PendingNotices> pendingNotices(@Query("after") long after);
 
     @GET("notifications")
     Call<Inbox> notifications(@Query("page") int page);

@@ -1,11 +1,18 @@
 package com.example.nt118r12;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.ScrollView;
 import android.widget.TextView;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import com.example.nt118r12.adapters.ReviewAdapter;
+import com.example.nt118r12.alerts.OrderAlerts;
 import com.example.nt118r12.models.CartItem;
 import com.example.nt118r12.models.Order;
 import com.example.nt118r12.network.Network;
@@ -14,6 +21,10 @@ public class OrderTrackingActivity extends AppCompatActivity {
     public static final String EXTRA_ORDER_ID = "ORDER_ID";
     private TextView title, pay;
     private ViewGroup content;
+    private final ActivityResultLauncher<Intent> writeReview =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode()==RESULT_OK) load();
+            });
 
     private ViewGroup group(ViewGroup parent,int index) {
         return (ViewGroup)parent.getChildAt(index);
@@ -41,47 +52,61 @@ public class OrderTrackingActivity extends AppCompatActivity {
         title.post(this::load);
     }
 
+    private long order() {
+        return getIntent().getLongExtra(EXTRA_ORDER_ID,0);
+    }
+
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        OrderAlerts.get(this).unwatch(OrderAlerts.BUYER,order());
+        super.onNewIntent(intent);
+        setIntent(intent);
+        load();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        OrderAlerts.get(this).watch(OrderAlerts.BUYER,order(),this::load);
+    }
+
+    @Override
+    protected void onPause() {
+        OrderAlerts.get(this).unwatch(OrderAlerts.BUYER,order());
+        super.onPause();
+    }
+
     private void load() {
         if (isFinishing() || isDestroyed()) return;
-        long id = getIntent().getLongExtra(EXTRA_ORDER_ID,0);
         title.setText("Đang tải…");
-        Catalog.request(this,title,Network.get(this).api.order(id),this::render,
+        Catalog.request(this,title,Network.get(this).api.order(order()),this::render,
                 () -> title.setText("Không tải được đơn"),this::load);
     }
 
-    private void chooseReview(Order order) {
-        AccountDialog menu = new AccountDialog(this,this,"Đánh giá đơn #"+order.id);
-        for (CartItem item : order.items) {
-            String status = item.reviewRating==null ? "Chưa đánh giá" : item.reviewRating+" sao · Sửa";
-            menu.action(item.name+" · Cỡ "+item.size+"\n"+status,false,() -> {
-                menu.dismiss();
-                editReview(order,item);
-            });
-        }
-        menu.show("Đóng");
+    private void editReview(CartItem item) {
+        writeReview.launch(WriteReviewActivity.intent(this,item));
     }
 
-    private void editReview(Order order, CartItem item) {
-        AccountDialog form = new AccountDialog(this,this,item.name+" · Cỡ "+item.size);
-        if (item.reviewedAt!=null) form.note("Lần đánh giá gần nhất "+Order.time(item.reviewedAt));
-        int[] rating = {0};
-        form.rating(item.reviewRating,value -> rating[0]=value);
-        form.field("reviewText","Nhận xét (không bắt buộc)",item.reviewText);
-        form.submit("Lưu đánh giá",data -> {
-            if (rating[0]<1) throw new IllegalArgumentException("Vui lòng chọn số sao.");
-            java.util.Map<String,Object> body = new java.util.HashMap<>();
-            body.put("reviewRating",rating[0]);
-            body.put("reviewText",data.get("reviewText"));
-            return Network.get(this).api.review(item.id,body);
-        },result -> {
-            item.reviewRating = result.reviewRating;
-            item.reviewText = result.reviewText;
-            item.reviewedAt = result.reviewedAt;
-            render(order);
-            android.widget.Toast.makeText(this,"Đã lưu đánh giá",android.widget.Toast.LENGTH_SHORT).show();
-            if (order.items.size()>1) chooseReview(order);
-        });
-        form.show();
+    private void renderReviews(Order order) {
+        View card = findViewById(R.id.reviewCard);
+        ViewGroup list = findViewById(R.id.reviewItems);
+        list.removeAllViews();
+        boolean completed = "COMPLETED".equals(order.status);
+        card.setVisibility(completed ? View.VISIBLE : View.GONE);
+        if (!completed) return;
+        for (CartItem item : order.items) {
+            View row = getLayoutInflater().inflate(R.layout.item_order_review,list,false);
+            Catalog.photo(row.findViewById(R.id.ivReviewItem),item.product());
+            ((TextView)row.findViewById(R.id.tvReviewItemName)).setText(item.name);
+            ((TextView)row.findViewById(R.id.tvReviewItemSize)).setText("Cỡ "+item.size+" · ×"+item.quantity);
+            TextView stars = row.findViewById(R.id.tvReviewItemStars);
+            stars.setVisibility(item.reviewed ? View.VISIBLE : View.GONE);
+            if (item.reviewed) ReviewAdapter.stars(stars,item.reviewRating);
+            TextView button = row.findViewById(R.id.btnReviewItem);
+            button.setText(item.reviewed ? "Sửa đánh giá" : "Đánh giá");
+            button.setOnClickListener(v -> editReview(item));
+            list.addView(row);
+        }
     }
 
     private void render(Order order) {
@@ -124,6 +149,7 @@ public class OrderTrackingActivity extends AppCompatActivity {
         lines.append(order.paid ? " · Đã thanh toán" : " · Chưa thanh toán");
         text(info,1).setText(lines.toString());
         text(products,2).setText(MoneyUtil.vnd(order.totalAmount));
+        renderReviews(order);
         findViewById(R.id.btnContactSeller).setEnabled(true);
         findViewById(R.id.btnContactSeller).setOnClickListener(v -> {
             AccountDialog dialog = new AccountDialog(this,this,order.shopName);
@@ -131,10 +157,13 @@ public class OrderTrackingActivity extends AppCompatActivity {
             dialog.show();
         });
         if ("COMPLETED".equals(order.status)) {
-            pay.setText(order.items.stream().allMatch(i -> i.reviewRating!=null) ? "Sửa đánh giá" : "Đánh giá");
+            pay.setText(order.items.stream().allMatch(i -> i.reviewed) ? "Sửa đánh giá" : "Đánh giá");
             pay.setEnabled(true);
             pay.setBackgroundResource(R.drawable.bg_btn_primary);
-            pay.setOnClickListener(v -> chooseReview(order));
+            pay.setOnClickListener(v -> {
+                if (order.items.size()==1) editReview(first);
+                else ((ScrollView)content.getParent()).smoothScrollTo(0,findViewById(R.id.reviewCard).getTop());
+            });
             return;
         }
         pay.setText(order.canPay() ? "Thanh toán" : "Đã nhận hàng");

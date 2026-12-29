@@ -1,8 +1,17 @@
-const { check, fields, text } = require('./validation')
+const { check, fields } = require('./validation')
 
 function number(value, max = Number.MAX_SAFE_INTEGER) {
   check(typeof value==='string' && /^[1-9]\d*$/.test(value) && Number(value)<=max,'Tham số không hợp lệ.')
   return Number(value)
+}
+
+function comment(value) {
+  if (value === null || value === undefined) return null
+  check(typeof value === 'string','Nội dung đánh giá không hợp lệ.')
+  const clean = value.replace(/\r\n?/g,'\n').replace(/\t/g,' ').trim()
+  check(!/[\x00-\x09\x0b-\x1f\x7f]/.test(clean),'Nội dung đánh giá chứa ký tự không hợp lệ.')
+  check(clean.length<=500,'Nội dung đánh giá tối đa 500 ký tự.')
+  return clean || null
 }
 
 module.exports = function feedback(app,db,authorize) {
@@ -12,14 +21,14 @@ module.exports = function feedback(app,db,authorize) {
     fields(body,['reviewRating','reviewText'])
     const row = purchase.get(id,user)
     check(row,'Không tìm thấy mặt hàng trong đơn của bạn.',404)
-    check(row.status==='COMPLETED','Chỉ có thể đánh giá đơn đã hoàn thành.',409)
+    check(row.status==='COMPLETED','Chỉ có thể đánh giá khi đơn hàng đã giao.',409)
     const rating = body.reviewRating
     check(Number.isInteger(rating) && rating>=1 && rating<=5,'Vui lòng chọn từ 1 đến 5 sao.')
-    const content = text(body.reviewText,'Nhận xét',1000,true)
+    const content = comment(body.reviewText)
     const now = new Date().toISOString()
     db.prepare('UPDATE OrderItems SET reviewRating=?,reviewText=?,reviewedAt=? WHERE id=?')
       .run(rating,content,now,id)
-    return {id,reviewRating:rating,reviewText:content,reviewedAt:now}
+    return {id,reviewed:true,reviewRating:rating,reviewText:content,reviewedAt:now}
   })
   app.put('/order-items/:id/review',authorize,(req,res) =>
     res.json(review.immediate(req.userId,number(req.params.id),req.body)))
@@ -37,6 +46,16 @@ module.exports = function feedback(app,db,authorize) {
     const limit = number(req.query.limit ?? '15',50)
     const items = list.all(req.userId,limit+1,(page-1)*limit)
     res.json({...unread.get(req.userId),page,hasMore:items.length>limit,items:items.slice(0,limit)})
+  })
+  const latest = db.prepare('SELECT COALESCE(MAX(id),0) latestId FROM Notifications WHERE userId=?')
+  const pending = db.prepare(`SELECT n.id,n.type,n.title,n.content,n.createdAt,n.readAt,n.orderId,
+    CASE WHEN o.sellerId=n.userId THEN 'seller' ELSE 'buyer' END AS orderRole
+    FROM Notifications n JOIN Orders o ON o.id=n.orderId
+    WHERE n.userId=? AND n.type='ORDER_STATUS' AND n.readAt IS NULL AND n.id>? ORDER BY n.id LIMIT 51`)
+  app.get('/notifications/pending',(req,res) => {
+    const after = req.query.after ?? '0'
+    const items = pending.all(req.userId,after==='0' ? 0 : number(after))
+    res.json({...latest.get(req.userId),hasMore:items.length>50,items:items.slice(0,50)})
   })
   const mark = db.transaction((user,id) => {
     const now = new Date().toISOString()

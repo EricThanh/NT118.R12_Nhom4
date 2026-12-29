@@ -21,6 +21,7 @@ public class Product implements Serializable {
 
     public static class Review implements Serializable {
         public String fullName, reviewText, reviewedAt, size;
+        public long id;
         public int reviewRating;
     }
 

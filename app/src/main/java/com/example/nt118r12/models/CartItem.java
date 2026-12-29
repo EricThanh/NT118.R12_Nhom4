@@ -5,6 +5,7 @@ public class CartItem {
     public int quantity, stockQuantity, isActive;
     public String name, categoryName, imageUrl, size, sizes, shopName;
     public transient String summary;
+    public boolean reviewed;
     public Integer reviewRating;
     public String reviewText, reviewedAt;
 

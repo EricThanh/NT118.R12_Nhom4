@@ -1,5 +1,6 @@
 package com.example.nt118r12.seller;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
@@ -8,6 +9,7 @@ import com.example.nt118r12.AccountDialog;
 import com.example.nt118r12.MoneyUtil;
 import com.example.nt118r12.R;
 import com.example.nt118r12.adapters.OrderItemAdapter;
+import com.example.nt118r12.alerts.OrderAlerts;
 import com.example.nt118r12.models.Order;
 
 public class OrderDetailsActivity extends SellerScreen {
@@ -28,10 +30,33 @@ public class OrderDetailsActivity extends SellerScreen {
         ((View)findViewById(R.id.tv_shipping_fee).getParent()).setVisibility(View.GONE);
     }
 
+    private long order() {
+        return getIntent().getLongExtra(EXTRA_ORDER,0);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        OrderAlerts.get(this).unwatch(OrderAlerts.SELLER,order());
+        super.onNewIntent(intent);
+        setIntent(intent);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        OrderAlerts.get(this).watch(OrderAlerts.SELLER,order(),this::load);
+    }
+
+    @Override
+    protected void onPause() {
+        OrderAlerts.get(this).unwatch(OrderAlerts.SELLER,order());
+        super.onPause();
+    }
+
     void load() {
         reject.setEnabled(false);
         confirm.setEnabled(false);
-        fetch(api.sellerOrder(getIntent().getLongExtra(EXTRA_ORDER,0)),title,this::render);
+        fetch(api.sellerOrder(order()),title,this::render);
     }
 
     private void label(int id,String value) {

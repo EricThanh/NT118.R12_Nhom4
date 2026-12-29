@@ -41,7 +41,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textColor="@color/text_muted"
-        android:textSize="12sp" />
+        android:textSize="14sp" />
     <TextView
         android:id="@+id/tv_review_content"
         android:layout_width="match_parent"
@@ -55,6 +55,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:textColor="@color/text_muted"
-        android:textSize="12sp" />
+        android:textSize="14sp" />
     </LinearLayout>
 </LinearLayout>

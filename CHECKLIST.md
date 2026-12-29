@@ -2,9 +2,9 @@
 
 ## Chạy trên Windows
 
-Dùng Node.js 24 và JDK 21 của Android Studio. Từ thư mục gốc project, chạy `.\test-all.bat`. Lệnh này tự kiểm tra thư viện, chạy 19 bài backend, mở máy chủ riêng trên cổng ngẫu nhiên cho 6 bài Java/Retrofit và build APK debug. Mỗi lần chạy dùng dữ liệu mẫu trong thư mục tạm riêng và dọn sau khi kết thúc. Máy chủ cổng 3000 có thể chạy cùng lúc.
+Dùng Node.js 24 và JDK 21 của Android Studio. Từ thư mục gốc project, chạy `.\test-all.bat`. Lệnh này tự kiểm tra thư viện, chạy 24 bài backend, mở máy chủ riêng trên cổng ngẫu nhiên cho 6 bài Java/Retrofit và build APK debug. Mỗi lần chạy dùng dữ liệu mẫu trong thư mục tạm riêng và dọn sau khi kết thúc. Máy chủ cổng 3000 có thể chạy cùng lúc.
 
-Kết quả đạt khi có `pass 19`, `fail 0`, `BUILD SUCCESSFUL`, `Android: 6/6` và mã thoát 0. APK ở `app/build/outputs/apk/debug/app-debug.apk`.
+Kết quả đạt khi có `pass 24`, `fail 0`, `BUILD SUCCESSFUL`, `Android: 6/6` và mã thoát 0. APK ở `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Đã kiểm tra tự động
 
@@ -26,6 +26,7 @@ Tài khoản mẫu gồm buyer@test.com, seller1@test.com (giày), seller2@test.
 - [ ] Tìm kiếm có dấu và không dấu. Tìm chuỗi không khớp để xem trạng thái rỗng. Mở sản phẩm, kiểm tra cỡ, giá, yêu thích và theo dõi shop.
 - [ ] Mua hàng của hai shop, áp voucher và kiểm tra hai đơn độc lập. Thử thanh toán mô phỏng thất bại rồi thử lại.
 - [ ] Vào Cửa hàng của tôi, kiểm tra tồn kho, mã giảm, đơn và doanh thu. Hủy một đơn COD chưa giao. Hoàn thành đơn khác theo đúng thứ tự.
-- [ ] Với người mua, chạm thẻ đơn đã giao, chọn Đánh giá hoặc Sửa đánh giá. Chọn sản phẩm và cỡ đã mua, chọn 1–5 sao rồi lưu. Mở lại chi tiết sản phẩm để đối chiếu sao, lượt đánh giá và số đã bán.
+- [ ] Với người mua, ở đơn đã giao bấm Đánh giá hoặc Sửa đánh giá ở đúng sản phẩm, chọn 1–5 sao rồi gửi. Mở lại chi tiết sản phẩm để đối chiếu sao, lượt đánh giá và số đã bán.
 - [ ] Cho người mua theo dõi shop giày. Đăng nhập seller1, vào cửa hàng, bấm chuông và Gửi khuyến mãi. Kiểm tra số người nhận. Đăng nhập lại người mua, mở Tài khoản → Cài đặt · Thông báo. Mở tin, kiểm tra số chưa đọc và đánh dấu tất cả đã đọc. Với tin đơn hàng, kiểm tra nút Xem đơn.
+- [ ] Cho phép thông báo khi được hỏi. Đặt hàng để thấy thông báo “Đặt hàng thành công” trên thanh trạng thái. Đăng nhập người bán để nhận “Đơn hàng mới”, đổi trạng thái đơn, đăng nhập lại người mua để nhận cập nhật. Bấm thông báo phải mở đúng đơn. Mở lại app không lặp thông báo cũ.
 - [ ] Kiểm tra danh sách trống, trạng thái đang tải và lỗi trên các màn mua bán. Dừng máy chủ, mở lại từng màn, chạm quay lại khi đang tải. Bật lại máy chủ và bấm Thử lại. Ứng dụng phải tiếp tục hoạt động, hiển thị thông báo tiếng Việt và không tạo đơn trùng.

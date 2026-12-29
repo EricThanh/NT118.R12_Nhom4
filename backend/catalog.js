@@ -35,6 +35,12 @@ function options(query, user) {
     now:new Date().toISOString()}}
 }
 
+function shortName(value) {
+  const words = value.trim().split(/\s+/)
+  const initial = word => Array.from(word.normalize('NFC'))[0].toUpperCase()+'***'
+  return words.length>1 ? words[0]+' '+initial(words[1]) : initial(words[0])
+}
+
 module.exports = function catalog(app, db, authorize) {
   db.exec(`CREATE TEMP VIEW IF NOT EXISTS CatalogProducts AS
     WITH totals AS (
@@ -86,9 +92,14 @@ module.exports = function catalog(app, db, authorize) {
   const shop = db.prepare(`SELECT id,shopName,shopDescription,shopLogoUrl,
     EXISTS(SELECT 1 FROM UserInteractions WHERE userId=? AND type='FOLLOW' AND followedSellerId=u.id) following
     FROM Users u WHERE id=? AND shopName IS NOT NULL`)
-  const reviews = db.prepare(`SELECT i.reviewRating,i.reviewText,i.reviewedAt,i.size,u.fullName
+  const reviews = db.prepare(`SELECT i.id,i.reviewRating,i.reviewText,i.reviewedAt,i.size,u.fullName
     FROM OrderItems i JOIN Orders o ON o.id=i.orderId JOIN Users u ON u.id=o.buyerId
-    WHERE o.status='COMPLETED' AND i.productId=? AND i.reviewRating IS NOT NULL ORDER BY i.reviewedAt DESC,i.id DESC`)
+    WHERE o.status='COMPLETED' AND i.productId=@id AND i.reviewRating IS NOT NULL
+    AND (@rating=0 OR i.reviewRating=@rating) ORDER BY i.reviewedAt DESC,i.id DESC LIMIT @limit OFFSET @offset`)
+  const starCounts = db.prepare(`SELECT i.reviewRating star,COUNT(*) count FROM OrderItems i JOIN Orders o ON o.id=i.orderId
+    WHERE o.status='COMPLETED' AND i.productId=? AND i.reviewRating IS NOT NULL GROUP BY i.reviewRating`)
+  const reviewRows = (id,rating,limit,offset) =>
+    reviews.all({id,rating,limit,offset}).map(row => ({...row,fullName:shortName(row.fullName)}))
   const similar = db.prepare(`SELECT p.*, EXISTS(SELECT 1 FROM UserInteractions f WHERE f.productId=p.id AND f.type='FAVORITE' AND f.userId=@user) liked
     FROM CatalogProducts p WHERE p.id<>@id AND instr(p.categoryName,@group)=1
     ORDER BY (p.categoryName=@category) DESC,p.sold DESC,p.id DESC LIMIT 6`)
@@ -102,7 +113,22 @@ module.exports = function catalog(app, db, authorize) {
     const seller = shop.get(user,p.sellerId)
     const related = similar.all({id,user,category:p.categoryName,group:groups.find(g => p.categoryName.startsWith(g))})
     res.json({...p,isFavorite:!!favorite.get(user,id), shop:{...seller,following:!!seller.following,own:user===seller.id},
-      reviews:reviews.all(id), similar:related.map(({liked,...item}) => ({...item,isFavorite:!!liked}))})
+      reviews:reviewRows(id,0,3,0), similar:related.map(({liked,...item}) => ({...item,isFavorite:!!liked}))})
+  })
+
+  app.get('/products/:id/reviews', (req,res) => {
+    const id = number(req.params.id)
+    check(Object.keys(req.query).every(key => ['page','limit','rating'].includes(key)),'Tham số đánh giá không hợp lệ.')
+    const page = number(req.query.page ?? '1',1,1000000)
+    const limit = number(req.query.limit ?? '10',1,50)
+    const rating = req.query.rating === undefined ? 0 : number(req.query.rating,1,5)
+    const p = product.get(id)
+    check(p,'Sản phẩm không còn được bán.',404)
+    const counts = [0,0,0,0,0]
+    for (const row of starCounts.all(id)) counts[row.star-1] = row.count
+    const total = rating ? counts[rating-1] : p.reviewCount
+    res.json({rating:p.rating,reviewCount:p.reviewCount,counts,total,page,limit,hasMore:page*limit<total,
+      items:reviewRows(id,rating,limit,(page-1)*limit)})
   })
 
   app.put('/favorites/:id', (req,res) => {

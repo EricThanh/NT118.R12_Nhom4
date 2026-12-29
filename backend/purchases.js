@@ -159,7 +159,7 @@ module.exports = function purchases(app, db, authorize) {
     const data = order.get(user,id)
     check(data,'Không tìm thấy đơn hàng.',404)
     const paid = data.status === 'COMPLETED' || (data.paymentMethod === 'ONLINE_DEMO' && ['CONFIRMED','SHIPPING'].includes(data.status))
-    return {...data,paid,items:lines.all(id)}
+    return {...data,paid,items:lines.all(id).map(line => ({...line,reviewed:line.reviewRating!==null}))}
   }
 
   app.post('/orders',write((user,body) => {

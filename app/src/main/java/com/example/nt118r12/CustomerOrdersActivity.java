@@ -41,7 +41,7 @@ public class CustomerOrdersActivity extends AppCompatActivity {
         empty = findViewById(R.id.tvEmpty);
         RecyclerView list = findViewById(R.id.rvOrders);
         list.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new OrderAdapter(this::details,this::action);
+        adapter = new OrderAdapter(this::details,this::action,this::review);
         list.setAdapter(adapter);
         tab = state == null ? 0 : state.getInt("tab");
         tabs = new TextView[]{findViewById(R.id.tabAll),findViewById(R.id.tabPending),
@@ -98,6 +98,11 @@ public class CustomerOrdersActivity extends AppCompatActivity {
 
     private void details(Order order) {
         startActivity(new Intent(this,OrderTrackingActivity.class).putExtra(OrderTrackingActivity.EXTRA_ORDER_ID,order.id));
+    }
+
+    private void review(Order order) {
+        if (order.items.size()==1) startActivity(WriteReviewActivity.intent(this,order.items.get(0)));
+        else details(order);
     }
 
     private void action(Order order) {

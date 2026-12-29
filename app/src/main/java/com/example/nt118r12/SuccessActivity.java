@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
+import com.example.nt118r12.alerts.OrderAlerts;
 import com.example.nt118r12.network.Network;
 
 public class SuccessActivity extends AppCompatActivity {
@@ -23,6 +24,7 @@ public class SuccessActivity extends AppCompatActivity {
         }
         ids = getIntent().getLongArrayExtra("orders");
         if (ids == null || ids.length == 0) {finish(); return;}
+        if (state == null) OrderAlerts.get(this).placed(ids,getIntent().getLongExtra("total",0));
         next = state == null ? 0 : state.getInt("next");
         message = findViewById(R.id.tvSuccessMessage);
         message.setText("Đã đặt "+ids.length+" đơn hàng\n"+MoneyUtil.vnd(getIntent().getLongExtra("total",0)));

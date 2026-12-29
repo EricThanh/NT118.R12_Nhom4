@@ -1,5 +1,6 @@
 package com.example.nt118r12;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,12 +13,14 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
+import com.example.nt118r12.adapters.ReviewAdapter;
 import com.example.nt118r12.models.Product;
 import com.example.nt118r12.network.Api;
 import com.example.nt118r12.network.Network;
-import java.text.SimpleDateFormat;
-import java.util.Locale;
-import java.util.TimeZone;
+import java.util.List;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class ProductDetailActivity extends AppCompatActivity {
     public static final String PRODUCT_EXTRA = "PRODUCT_EXTRA";
@@ -65,6 +68,12 @@ public class ProductDetailActivity extends AppCompatActivity {
         super.onSaveInstanceState(state);
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (product != null) refreshReviews();
+    }
+
     private void load() {
         if (isFinishing() || isDestroyed()) return;
         long id = getIntent().getLongExtra(PRODUCT_EXTRA,0);
@@ -84,17 +93,15 @@ public class ProductDetailActivity extends AppCompatActivity {
         product = p;
         label(R.id.tv_product_name).setText(p.getName());
         label(R.id.tv_product_price).setText(MoneyUtil.vnd(p.getPrice()));
-        label(R.id.tv_rating).setText(p.rating == null ? "—" : String.format(new Locale("vi","VN"),"%.1f",p.rating));
-        label(R.id.tv_reviews_count).setText("(" + p.reviewCount + " đánh giá)");
-        label(R.id.tv_reviews_header).setText("Đánh giá (" + p.reviewCount + ")");
+        showReviews(p.rating, p.reviewCount, p.reviews);
         label(R.id.tv_sold_count).setText("Đã bán " + p.sold);
         label(R.id.tv_slider_indicator).setText("1/1");
         label(R.id.tv_description).setText(p.shopName + " · " + p.categoryName + " · Còn " + p.stockQuantity
                 + (p.description == null ? "" : "\n" + p.description));
         label(R.id.tv_read_more).setOnClickListener(v -> shop());
         label(R.id.tv_description).setOnClickListener(v -> shop());
-        label(R.id.tv_see_all_reviews).setOnClickListener(v -> reviews());
-        label(R.id.tv_reviews_count).setOnClickListener(v -> reviews());
+        label(R.id.tv_see_all_reviews).setOnClickListener(v -> openReviews());
+        label(R.id.tv_reviews_count).setOnClickListener(v -> openReviews());
         label(R.id.tv_size_guide).setOnClickListener(v -> {
             AccountDialog guide = new AccountDialog(this,this,"Cỡ có sẵn");
             guide.note(p.categoryName + " · " + p.sizes.replace(",",", "));
@@ -198,36 +205,43 @@ public class ProductDetailActivity extends AppCompatActivity {
         dialog.show();
     }
 
-    private void reviews() {
-        AccountDialog dialog = new AccountDialog(this,this,"Đánh giá (" + product.reviewCount + ")");
-        if (product.reviews.isEmpty()) dialog.note("Chưa có đánh giá.");
-        for (Product.Review review : product.reviews) {
-            View card = LayoutInflater.from(this).inflate(R.layout.item_review,dialog.parent(),false);
-            String name = review.fullName.trim();
-            String last = name.substring(name.lastIndexOf(' ') + 1);
-            ((TextView)card.findViewById(R.id.tv_review_avatar)).setText(last.isEmpty() ? "?" : last.substring(0,1).toUpperCase(new Locale("vi","VN")));
-            ((TextView)card.findViewById(R.id.tv_review_user)).setText(name);
-            TextView stars = card.findViewById(R.id.tv_review_stars);
-            int rating = Math.max(0,Math.min(5,review.reviewRating));
-            stars.setText("★★★★★".substring(0,rating) + "☆☆☆☆☆".substring(rating));
-            stars.setContentDescription(rating + " trên 5 sao");
-            ((TextView)card.findViewById(R.id.tv_review_variant)).setText("Phân loại: Cỡ " + review.size);
-            TextView content = card.findViewById(R.id.tv_review_content);
-            content.setText(review.reviewText);
-            content.setVisibility(review.reviewText == null || review.reviewText.isEmpty() ? View.GONE : View.VISIBLE);
-            ((TextView)card.findViewById(R.id.tv_review_time)).setText(time(review.reviewedAt));
-            dialog.content(card);
+    private void showReviews(Double rating, int count, List<Product.Review> latest) {
+        label(R.id.tv_rating).setText(ReviewAdapter.average(rating));
+        label(R.id.tv_reviews_count).setText("(" + count + " đánh giá)");
+        label(R.id.tv_reviews_header).setText("Đánh giá sản phẩm");
+        int filled = count == 0 ? View.GONE : View.VISIBLE;
+        findViewById(R.id.review_summary).setVisibility(filled);
+        label(R.id.tv_see_all_reviews).setVisibility(filled);
+        label(R.id.tv_review_empty).setVisibility(count == 0 ? View.VISIBLE : View.GONE);
+        label(R.id.tv_reviews_count).setEnabled(count > 0);
+        label(R.id.tv_review_average).setText(ReviewAdapter.average(rating));
+        ReviewAdapter.stars(label(R.id.tv_review_average_stars), rating == null ? 0 : rating);
+        label(R.id.tv_review_total).setText(count + " lượt đánh giá");
+        ViewGroup list = findViewById(R.id.review_list);
+        list.removeAllViews();
+        for (Product.Review review : latest) {
+            View card = ReviewAdapter.card(list);
+            ((ViewGroup.MarginLayoutParams) card.getLayoutParams()).topMargin =
+                    list.getChildCount() == 0 ? Math.round(getResources().getDisplayMetrics().density * 12) : 0;
+            ReviewAdapter.bind(card, review);
+            list.addView(card);
         }
-        dialog.show("Đóng");
     }
 
-    private String time(String utc) {
-        SimpleDateFormat input = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",Locale.ROOT);
-        input.setTimeZone(TimeZone.getTimeZone("UTC"));
-        try {
-            return new SimpleDateFormat("dd/MM/yyyy HH:mm",Locale.ROOT).format(input.parse(utc));
-        } catch (java.text.ParseException error) {
-            return "";
-        }
+    private void refreshReviews() {
+        api.reviews(product.id, 1, 3, null).enqueue(new Callback<Api.ReviewPage>() {
+            @Override
+            public void onResponse(@NonNull Call<Api.ReviewPage> call, @NonNull Response<Api.ReviewPage> response) {
+                Api.ReviewPage data = response.body();
+                if (data != null && !isFinishing() && !isDestroyed()) showReviews(data.rating, data.reviewCount, data.items);
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<Api.ReviewPage> call, @NonNull Throwable error) {}
+        });
+    }
+
+    private void openReviews() {
+        startActivity(new Intent(this, ProductReviewsActivity.class).putExtra(ProductReviewsActivity.EXTRA_PRODUCT, product.id));
     }
 }

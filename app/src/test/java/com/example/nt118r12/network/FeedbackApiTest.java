@@ -33,6 +33,16 @@ public class FeedbackApiTest {
         assertNotNull(saved.reviewedAt);
         assertEquals("Vừa chân",api.order(1).execute().body().items.get(0).reviewText);
         assertEquals(4,api.product(1).execute().body().rating,0);
+        assertTrue(api.order(1).execute().body().items.get(0).reviewed);
+        Api.ReviewPage reviews = api.reviews(1,1,10,null).execute().body();
+        assertEquals(1,reviews.reviewCount);
+        assertEquals(1,reviews.counts[3]);
+        assertEquals("Nguyễn M***",reviews.items.get(0).fullName);
+        assertEquals(0,api.reviews(1,1,10,5).execute().body().total);
+        Api.PendingNotices pending = api.pendingNotices(0).execute().body();
+        assertFalse(pending.items.isEmpty());
+        assertNotNull(pending.items.get(0).orderId);
+        assertTrue(api.pendingNotices(pending.latestId).execute().body().items.isEmpty());
         assertTrue(api.review(item.id,Map.of("reviewRating",5)).execute().isSuccessful());
         assertEquals(0,api.readAll().execute().body().unread);
         assertTrue(api.follow(2).execute().isSuccessful());
